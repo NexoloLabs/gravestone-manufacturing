@@ -23,9 +23,9 @@ function SurveySheet({choices,update}:{choices:Survey;update:(x:Survey)=>void}){
    <h3>Что сохранить при замене памятника?</h3>
    <p className="sub">Отметьте только то, что хотите обсудить. Повторное нажатие снимет выбор.</p>
    <div className="survey">
-    {zoneNames.map(id=><div key={id} role="group" aria-labelledby={'area-'+id}>
+    {zoneNames.map(id=><div key={id} data-zone={id} role="group" aria-labelledby={'area-'+id}>
      <span id={'area-'+id}>{zones[id]}</span>
-     {options.map(cmd=><button key={cmd} aria-pressed={choices[id]===cmd} onClick={()=>toggle(id,cmd)}><span aria-hidden="true"/>{commands[cmd]}</button>)}
+     {options.map(cmd=><button key={cmd} data-choice={cmd} aria-pressed={choices[id]===cmd} onClick={()=>toggle(id,cmd)}><span aria-hidden="true"/>{commands[cmd]}</button>)}
     </div>)}
    </div>
    <p role="status">{summary||'Обсудить с мастером, что оставить на участке.'}</p>

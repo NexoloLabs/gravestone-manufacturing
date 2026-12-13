@@ -1,0 +1,122 @@
+/* A cold entry is a readiness barrier, not a second landing page. */
+#veil{display:none}
+html[data-boot]:has(#veil){overflow:hidden}
+html[data-boot] #veil{display:grid;place-items:center;position:fixed;inset:0;z-index:20;text-align:center;padding:1.75rem;background:var(--canvas)}
+html[data-boot] :is(#top,.skip){visibility:hidden}
+#veil [role=status]{width:min(17rem,71vw)}
+#veil [role=status] span{font:400 1rem/1.45 Georgia,serif;text-transform:uppercase;letter-spacing:.18em;color:var(--heading)}
+#veil .thread{height:1px;background:var(--line);margin:1rem 0 .82rem}
+#veil .thread i{display:block;width:100%;height:100%;transform-origin:left center;background:var(--bronze);transform:scaleX(var(--ready,0))}
+#veil small{font:400 .86rem/1.4 Arial,sans-serif;color:var(--quiet)}
+#veil [role=alert]{max-width:31ch}#veil button{margin-top:1.2em}
+img[data-shape]{background-size:contain;background-position:center;background-repeat:no-repeat}
+.mini-mount img[data-shape]{background-position:center bottom}
+#sequence,#vista{display:contents}
+
+/* Only an eligible desktop controller installs a stage. The background layer
+   has the same navy wash and fixed registration marks at every hold. */
+#sequence[data-stage]{
+ display:block;position:relative;isolation:isolate;overflow-anchor:none;
+ height:calc(var(--view) + var(--travel));margin-top:1.75vw;
+}
+#sequence[data-stage] #vista{
+ position:sticky;top:0;display:grid;grid-template-columns:100%;grid-template-rows:100%;
+ height:var(--view);align-items:center;isolation:isolate
+}
+#sequence[data-stage] #vista::before{
+ content:"";position:absolute;inset:0 6%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 42% 46% at 38% 52%,var(--backdrop),transparent);
+ opacity:.47;translate:var(--wash,0) 0;
+}
+#sequence[data-stage] #vista>section{grid-area:1/1;margin-top:0;min-width:0}
+#sequence[data-stage] .folio::after,#sequence[data-stage] .folio::before{opacity:var(--twig-lines,1)}
+#sequence[data-stage] .tabs{border-color:color-mix(in srgb,var(--line) calc(var(--rule-in,1)*100%),transparent)}
+#sequence[data-stage] [inert]{pointer-events:none}
+
+/* Ground, stem, inlay and occlusion share the same camera. */
+@media(prefers-reduced-motion:no-preference){
+ .sculpture{translate:var(--eye-x,0px) calc(var(--pedestal,0px) + var(--eye-y,0px))}
+ #headline{translate:0 var(--silver,0px)}
+ .inlay::after{
+   content:"";position:absolute;inset:0;opacity:var(--spark,0);pointer-events:none;
+   mask:var(--leaf,none) center/100% 100% no-repeat;
+   background:linear-gradient(34deg,transparent 37%,#fff5ce80 45%,#fff7d9 51%,#ffe8b54a 57%,transparent 65%) center var(--cut,100%)/100% 245% no-repeat;
+   mix-blend-mode:screen
+ }
+ .inlay [data-layer=inlay-bounce]::after{
+   content:"";position:absolute;inset:70% 12% 9% -8%;opacity:var(--echo,0);
+   background:radial-gradient(ellipse,var(--focus),transparent 70%);transform:rotate(-60deg)
+ }
+ .phases{position:relative}
+ .phases::before{content:"";position:absolute;width:1px;left:-1px;inset-block:0;background:var(--display);opacity:var(--line-show,0);transform-origin:top;transform:scaleY(var(--line-end,0))}
+ .phases li::before{opacity:var(--point,1)}
+ .samples>button .caption::after,.tabs [role=tab],.dots i,.mini .samples button,.survey button span,.choices button{transition:background-color .19s,border-color .17s,color .17s}
+ .survey button[aria-pressed=true] span::after,.choices button[aria-pressed=true]::before,input[type=checkbox]:checked{animation:mark-choice .19s ease-out}
+ :is(.under,.pill,.ring,#menu-list a) svg{transition:translate .18s ease-out}
+ :is(.pill,.ring,#menu-list a):is(:active,:focus-visible) [data-icon=arrow],.ring:enabled:active [data-icon=right]{translate:3px 0}
+ .ring:enabled:active [data-icon=left]{translate:-3px 0}
+ .pill:active [data-icon=up]{translate:0 -3px}
+ #request-panel[open] .dialog-sheet,#request-panel[open] #confirm-clear{animation:expose .18s ease-out}
+ #request-panel[open]::backdrop{animation:shade .15s ease-out}
+ #request-panel[open] .form-flow{animation:expose .16s ease-out}
+ summary>svg{transition:transform .19s ease-out}
+ .tabs [aria-selected=true]{position:relative;border-color:transparent}
+ .tabs [aria-selected=true]::after{
+   content:"";position:absolute;inset:auto 0 -2px;height:2px;background:currentColor;
+   transform-origin:left center;animation:mark-tab .22s ease-out
+ }
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+   details{interpolate-size:allow-keywords}
+   details::details-content{
+    block-size:0;overflow:clip;opacity:0;
+    transition:block-size .21s ease,content-visibility .21s allow-discrete,opacity .18s
+   }
+   details[open]::details-content{block-size:auto;opacity:1;overflow-clip-margin:6px}
+ }
+ @supports not ((interpolate-size:allow-keywords) and selector(details::details-content)){
+   details[open]>:not(summary){animation:expose .2s ease-out}
+ }
+ @media(min-width:1024px) and (hover:hover) and (pointer:fine){
+   html[data-pointer=mouse] :is(.pill,#menu-list a):hover [data-icon=arrow],html[data-pointer=mouse] .ring:enabled:hover [data-icon=right]{translate:4px 0}
+   html[data-pointer=mouse] .ring:enabled:hover [data-icon=left]{translate:-4px 0}
+   html[data-pointer=mouse] .pill:hover [data-icon=up]{translate:0 -3px}
+ }
+}
+.under [data-icon=arrow]{transform-origin:right center;transition:scale .18s ease-out}
+@media(prefers-reduced-motion:no-preference){
+ html .under:is(:active,:focus-visible) [data-icon=arrow],
+ html[data-pointer=mouse] .under:hover [data-icon=arrow]{translate:none;scale:.79 1}
+}
+@keyframes mark-choice{from{opacity:.42;scale:.76}}
+@keyframes mark-tab{from{scale:.27 1;opacity:.5}}
+@keyframes expose{from{opacity:.66;translate:0 6px}}
+@keyframes shade{from{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#veil .thread i{transform:none;opacity:.38}}
+@media print{
+ html[data-boot] #veil{display:none}
+ html[data-boot] :is(#top,.skip){visibility:visible}
+ #sequence[data-stage],#sequence[data-stage] #vista{display:contents}
+ #vista *,.fragment,#contacts-title{opacity:1!important;visibility:visible!important;clip-path:none!important;translate:none!important}
+}
+
+/* The reservation protocol stays React-owned. Geometry responds to the actual
+   one/two-slot drawing, not to an animation timer or a new estimate. */
+@media(prefers-reduced-motion:no-preference){
+ .scheme [data-field]{transition:transform .34s cubic-bezier(.2,.62,.22,1)}
+ .scheme [data-field] rect{transition:x .32s ease,width .32s ease,stroke-dasharray .26s ease,opacity .18s ease}
+ .scheme [data-field=second]{animation:second-slot .33s ease-out}
+ .scheme [data-reserve=true] rect{animation:mark-reserve .28s ease-out}
+ .wide:has(.pager) .samples,.mini:has(.pager) .samples{overflow:clip;overflow-clip-margin:5px}
+ @media(max-width:760px){
+    .scheme [data-field],.scheme [data-field] rect{transition-duration:.21s}
+    .scheme [data-field=second],.scheme [data-reserve=true] rect{animation-duration:.2s}
+ }
+}
+@keyframes second-slot{from{clip-path:inset(0 100% 0 0) fill-box}to{clip-path:inset(0 0 0 0) fill-box}}
+@keyframes mark-reserve{from{stroke-dashoffset:11;opacity:.5}to{stroke-dashoffset:0;opacity:1}}
+
+
+@media(prefers-reduced-motion:no-preference){
+ .relief{mask-image:linear-gradient(to top right,#000 var(--unfold,100%),transparent calc(var(--unfold,100%) + 16%))}
+ .fragment img{mask-image:linear-gradient(96deg,#000 var(--edge,100%),transparent calc(var(--edge,100%) + 18%))}
+}

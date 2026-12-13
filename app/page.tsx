@@ -5,6 +5,8 @@ import {Services} from './components/Services'
 import {Layer} from './components/Layer'
 import {Icon,Example,Note} from './components/Shared'
 import type {ReactNode} from 'react'
+import {Motion} from './motion/Motion'
+import {Veil} from './components/Veil'
 
 function Monogram({foot=false}:{foot?:boolean}){
  return <a className="brand" href="#top" aria-label={identity.name+', в начало'}>
@@ -171,20 +173,24 @@ function Coda(){
 }
 export default function Home(){
  return <RequestProvider>
+   <Veil/>
    <a className="skip" href="#hero-request">К запросу</a>
    <div className="world" id="top" tabIndex={-1}>
      <div className="grid-lines" data-layer="guides" aria-hidden="true"><i/><i/><i/><i/><i/></div>
      <Header/>
      <main>
        <Hero/>
-       <Variants/>
-       <Inscription/>
-       <Services/>
+       <div id="sequence"><div id="vista">
+         <Variants/>
+         <Inscription/>
+         <Services/>
+       </div></div>
        <Workshop/>
        <Cost/>
        <Faq/>
      </main>
      <Coda/>
    </div>
+   <Motion/>
  </RequestProvider>
 }

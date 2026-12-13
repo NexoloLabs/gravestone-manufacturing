@@ -10,7 +10,7 @@ const paths={
   copy:'M5 15H3V3h12v2M8 8h13v13H8Z', tick:'m4 12 5 5L20 6',
 }
 export function Icon({name,size=19}:{name:keyof typeof paths|'menu';size?:number}){
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" focusable="false">
+  return <svg data-icon={name} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" focusable="false">
     {name==='menu'?Array.from({length:9},(_,i)=><circle key={i} cx={4+8*(i%3)} cy={4+8*Math.floor(i/3)} r="1.75" fill="currentColor"/>):
       <path d={paths[name]} stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round"/>}
   </svg>

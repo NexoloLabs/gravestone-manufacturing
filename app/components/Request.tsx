@@ -2,6 +2,7 @@
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react'
 import {channels, content, identity, labels, navigation, subjects, type ChannelId} from '../data/content'
 import {changeSubject, initial, message, service, setModel, summarizeLayout, summarizeSurvey, type Draft} from '../data/request'
+import {visit} from '../motion/navigation'
 import {Icon, Note, Example} from './Shared'
 
 type Screen='menu'|'draft'|'copy'
@@ -55,6 +56,7 @@ export function RequestProvider({children}:{children:ReactNode}){
  const reset=()=>{setDraft(initial());edit(null);confirm(false);pick(0);shift(0);setRevision(n=>n+1);setChannel('telegram');title.current?.focus()}
  useEffect(()=>{
    const d=dialog.current
+   if(d)d.dataset.interactive="true"
    if(!d)return
    if(screen){
     if(!d.open)d.showModal()
@@ -73,7 +75,7 @@ export function RequestProvider({children}:{children:ReactNode}){
      <header><span className="eyebrow">{identity.name}</span><button className="iconbtn" aria-label="Закрыть" onClick={close}><Icon name="close"/></button></header>
      <h2 tabIndex={-1} ref={title} id="modal-heading">{stageTitle}</h2>
      {screen==='menu'&&<nav id="menu-list" aria-label="Все разделы">
-      {navigation.map(link=><a href={'#'+link.id} key={link.id} onClick={e=>{e.preventDefault();dialog.current?.close();close();window.location.hash=link.id;document.getElementById(link.id)?.focus({preventScroll:true})}}>{link.label}<Icon name="arrow"/></a>)}
+      {navigation.map(link=><a href={'#'+link.id} key={link.id} onClick={e=>{e.preventDefault();dialog.current?.close();close();visit(link.id)}}>{link.label}<Icon name="arrow"/></a>)}
       <button className="pill light" onClick={()=>open()}>{labels.request}</button>
      </nav>}
      {screen==='draft'&&<section id="draft" className="form-flow">

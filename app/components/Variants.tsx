@@ -1,4 +1,5 @@
 'use client'
+import {visit} from '../motion/navigation'
 import {useState} from 'react'
 import {content,illustrative,labels,limits} from '../data/content'
 import {setModel,summarizeLayout,type Inscription as Plan} from '../data/request'
@@ -21,12 +22,7 @@ function Models({mini=false}:{mini?:boolean}){
  }
  function choose(i:number) {
    pick(i)
-   if(mini){
-    const target=document.getElementById('variants')
-    target?.focus({preventScroll:true})
-    location.hash='variants'
-    target?.scrollIntoView()
-   }
+   if(mini)visit('variants')
  }
  return <div className={mini?'modelset mini':'modelset wide'} data-surface={mini?'miniatures':'gallery'}>
     <div className="model-head">
@@ -79,15 +75,15 @@ function Scheme({state}:{state:Plan}){
  const frames=slot==='one'?[[69,106,144]]:slot==='row'?[[30,106,104],[148,106,104]]:[[69,75,144],[69,162,144]]
  return <svg viewBox="0 0 282 292" aria-hidden="true" className="scheme" data-layer="inscription-lines">
    <g fill="none" stroke="currentColor" strokeWidth="1.1">
-   <path d="M18 248V92Q18 60 68 45Q121 31 141 9Q161 31 214 45Q264 60 264 92V248ZM7 248H275V270H7ZM0 274H282"/>
-   <path d="M23 241V92Q23 64 69 50Q115 40 141 18" opacity=".55"/>
+   <path pathLength="1" d="M18 248V92Q18 60 68 45Q121 31 141 9Q161 31 214 45Q264 60 264 92V248ZM7 248H275V270H7ZM0 274H282"/>
+   <path pathLength="1" d="M23 241V92Q23 64 69 50Q115 40 141 18" opacity=".55"/>
    </g>
    {frames.map(([x,y,w],i)=>{
     const blank=i===1&&reserve
-    return <g transform={'translate('+x+' '+y+')'} key={i}>
-     <rect width={w} height="70" rx="1" fill="none" stroke="currentColor" strokeDasharray={blank?'4 5':undefined} opacity={blank?1:0.5}/>
-     <text x={w/2} y={blank?41:30} textAnchor="middle" fill="currentColor">{blank?'Резерв':'Имя'}</text>
-     {!blank&&<text x={w/2} y={54} textAnchor="middle" fill="currentColor">Даты</text>}
+    return <g data-field={i===0?'first':'second'} data-reserve={blank} transform={'translate('+(x+w/2)+' '+y+')'} key={i}>
+     <rect x={-w/2} width={w} height="70" rx="1" fill="none" stroke="currentColor" strokeDasharray={blank?'4 5':undefined} opacity={blank?1:0.5}/>
+     <text x="0" y={blank?41:30} textAnchor="middle" fill="currentColor">{blank?'Резерв':'Имя'}</text>
+     {!blank&&<text x="0" y={54} textAnchor="middle" fill="currentColor">Даты</text>}
     </g>
    })}
   </svg>
@@ -97,7 +93,7 @@ function Lettering(){
  const [state,change]=useState<Plan>(draft.facsimile??{slot:'one',reserve:false})
  const pair=state.slot!=='one'
  const example='Как оставить место для второй надписи?'
- return <section id="inscription" aria-labelledby="inscription-title" className="inscription inset">
+ return <section tabIndex={-1} id="inscription" aria-labelledby="inscription-title" className="inscription inset">
    <span aria-hidden="true" className="side-label">Надпись</span>
    <div className="drawing"><Scheme state={state}/></div>
    <div className="configure">
