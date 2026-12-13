@@ -44,14 +44,6 @@
 .explanation p {max-width:32ch;margin-top:.55em}
 .variants>.notice {width:68%;max-width:none;margin-inline:auto}
 @media (hover:hover) {.samples>button:hover .caption::after{background:var(--quiet)}}
-.inscription {display:grid;grid-template-columns:42% 51%;justify-content:space-between;align-items:center;margin-top:var(--pause)}
-.inscription .side-label {top:38%}
-.drawing {width:70%;margin:auto}
-.scheme {color:var(--display);width:100%;font-size:20px;font-family:var(--serif)}
-.configure h2,#site-care h3 {font-size:clamp(33px,3.35vw,62px);letter-spacing:-.02em;text-wrap:balance;margin-bottom:.6em}
-.configure p[role=status],#site-care p[role=status] {margin:1.1em 0}
-.configure .choices {display:flex;justify-content:flex-start;gap:.8em;margin-top:.45em}
-.reserve {display:flex;align-items:center;gap:.6em;min-height:44px;margin-top:.4em;cursor:pointer}
 .services {margin-top:calc(var(--pause)*1.13)}
 .services>.side-label {top:46%}
 #services-title {width:68%;margin-left:7%}
@@ -79,17 +71,6 @@
 .dots {display:flex;justify-content:flex-end;gap:6px;margin-bottom:1rem}
 .dots i {display:block;width:5px;height:5px;border-radius:50%;background:var(--rule)}
 .dots i[data-active=true] {background:var(--active)}
-#site-care {max-width:920px;margin:6vw auto 0}
-#site-care h3 {max-width:24ch}
-#site-care .sub{color:var(--quiet)}
-.survey {margin:1.5em 0}
-.survey>div {display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:center;gap:1%;border-block-end:1px solid var(--line);padding:.5em 0}
-.survey>div>span {font:500 clamp(20px,1.64vw,30px)/1.15 var(--serif);color:var(--heading)}
-.survey button {display:flex;gap:.5em;align-items:center;min-height:44px;text-align:left;justify-content:flex-start;font-size:var(--small);color:var(--quiet)}
-.survey button span {display:grid;place-items:center;flex:none;width:16px;height:16px;border:1px solid var(--rule);border-radius:50%}
-.survey button[aria-pressed=true] {color:var(--active)}
-.survey button[aria-pressed=true] span {border-color:currentColor}
-.survey button[aria-pressed=true] span::after {content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 @media(min-width:761px) and (max-width:1060px) {
  .mini .samples{gap:1%}
  .mini .samples .caption{font-size:11.5px}
@@ -120,8 +101,6 @@
  .explanation p{max-width:48ch}
  .model-explain .pill{margin-top:1.2rem}
  .variants>.notice{width:88%}
- .inscription{display:block}.drawing{max-width:242px;margin:0 auto 1.3rem}
- .configure h2,#site-care h3{font-size:clamp(32px,7vw,44px)}
  .services{margin-top:var(--pause)}
  #services-title{width:100%;margin:0}
  .tabs{display:flex;justify-content:flex-start;flex-wrap:wrap;column-gap:1rem;row-gap:2px;margin:1rem 0 2rem;border:none}
@@ -137,9 +116,5 @@
  .work-r p{grid-row:5;margin-top:-.7em}
  .work-l{grid-row:3}
  .dots{display:flex;grid-row:3;justify-content:center;margin:-1.3rem 0 0}.work-l{grid-row:4}.work-r h3{grid-row:5}.work-r p{grid-row:6}
- .survey>div{grid-template-columns:repeat(3,1fr);padding:.85rem 0;gap:0}
- .survey>div>span{grid-column:1/-1;font-size:24px}
- .survey button{font-size:14px;gap:.35em}
- #site-care{margin-top:4rem}
 }
 

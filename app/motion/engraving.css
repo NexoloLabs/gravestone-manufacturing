@@ -1,0 +1,181 @@
+/* A narrow travelling reflection. The right-hand carving catches a smaller
+   secondary edge, above the granite but underneath the separate bronze. */
+.raking-light,#still{display:none}
+@media screen and (prefers-reduced-motion:no-preference) {
+ .raking-light[data-lamp]:not([data-lamp=off]){
+   display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;
+   mask-position:center;mask-size:100% 100%;mask-repeat:no-repeat;
+   opacity:1;transition:opacity .26s ease-out
+ }
+ .raking-light i{inset:0;display:block;overflow:hidden}
+ .raking-light i:first-child{
+   clip-path:polygon(0 0,68% 0,49% 3%,34% 12%,24% 20%,19% 34%,5% 43%,14% 82%,17% 100%,0 100%)
+ }
+ .raking-light i:last-child{
+   clip-path:polygon(47% 0,100% 0,100% 100%,82% 100%,86% 67%,64% 79%,24% 88%,16% 95%,19% 86%,37% 76%,63% 66%,72% 54%,68% 36%,58% 17%,54% 6%)
+ }
+ .raking-light i::before{
+   content:"";position:absolute;inset:-55% -20%;
+   background:linear-gradient(153deg,transparent 36%,#b7d7ff21 44%,#eff8ff77 49%,#fffdef8f 50%,#e0ebff45 52%,transparent 59%);
+   animation:skim 5.7s cubic-bezier(.42,.12,.48,.89) infinite alternate paused
+ }
+ .raking-light i:last-child::before{opacity:.68;animation-delay:-.28s}
+ html[data-delivery] .raking-light[data-lamp=run] i::before{animation-play-state:running}
+ .raking-light[data-lamp=rest]{opacity:0}
+ #still:not([hidden]){
+   position:absolute;display:grid;place-items:center;right:5.7%;bottom:3.1%;z-index:2;
+   width:44px;height:44px;border-radius:50%;pointer-events:auto;color:var(--quiet)
+ }
+ #still[aria-pressed=false] path:last-child,#still[aria-pressed=true] path:first-of-type{display:none}
+ #still svg circle{opacity:.64}
+ #still:is(:focus-visible,:active),html[data-brush] #still:hover{color:var(--active);background:var(--surface)}
+ @media(max-width:760px){.raking-light i:last-child{opacity:.75}#still:not([hidden]){right:4%;bottom:2%}}
+ @media(max-height:590px) and (min-width:560px){#still:not([hidden]){left:1%;right:auto;top:44px;bottom:auto}}
+}
+@keyframes skim{
+ from{transform:translateY(-21%)}
+ to{transform:translateY(25%)}
+}
+
+/* Each mounted miniature retains its bedding. Never transform a loose stone
+   or suggest the final illustration is an extra clickable control. */
+@media screen and (hover:hover) and (pointer:fine){
+ .coda{isolation:isolate}
+ .fragment{pointer-events:auto;z-index:0}
+ .fragment img{pointer-events:auto}
+ #contacts{z-index:1}
+ html[data-brush] .brand:hover img:first-child,.brand:focus-visible img:first-child{filter:brightness(1.25) saturate(1.15)}
+ html[data-brush] .brand:hover img+img,.brand:focus-visible img+img{filter:brightness(1.22)}
+ html[data-brush] .mini button:hover .mini-mount img:first-child,.mini button:focus-visible .mini-mount img:first-child{filter:brightness(1.18) contrast(1.12)}
+ html[data-brush] .mini button:hover .mini-mount img+img,.mini button:focus-visible .mini-mount img+img{filter:brightness(1.09)}
+ html[data-brush] .wide button:hover .mini-mount img,.wide button:focus-visible .mini-mount img{filter:contrast(1.25) brightness(1.13) saturate(.88)}
+ html[data-brush] .wide button:hover .caption,.wide button:focus-visible .caption{color:var(--active);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.18em}
+ html[data-brush] .relief:hover img{filter:brightness(1.16) saturate(1.24) contrast(1.06)}
+ html[data-brush] .fragment:hover img{filter:brightness(1.14) contrast(1.11)}
+ html[data-brush] :is(.choices button,.all-services button,.tabs button):hover{color:var(--active)}
+ html[data-brush] :is(.choices button,.all-services button,.tabs button):not(:disabled):hover{border-color:var(--outline);background-color:var(--surface)}
+ html[data-brush] nav a:hover,html[data-brush] #masthead>div a:hover{color:var(--active);text-decoration:underline;text-underline-offset:.3em}
+ html[data-brush] summary:hover{color:var(--active)}
+ html[data-brush] summary:hover svg{color:var(--bronze)}
+ html[data-brush] :is(textarea,input,select):hover{border-color:var(--display)}
+ html[data-brush] :is(.socials button,.textbtn,.iconbtn):hover{background-color:var(--surface);color:var(--active)}
+ @media(prefers-reduced-motion:no-preference){
+  :is(.mini-mount,.brand,.relief,.fragment) img{transition:filter .25s ease-out}
+  .samples .caption,.samples .mini-mount,.brand img{transition:filter .27s,color .21s,scale .25s ease-out}
+  html[data-brush] .wide button:hover .mini-mount,.wide button:focus-visible .mini-mount{scale:1.028;transform-origin:50% 100%}
+  #colophon .brand img{transition:filter .25s ease-out}
+  html[data-brush] #masthead .brand:hover img:first-child{scale:1.055}
+  .pill,.textbtn,.iconbtn,.socials button,.ring,summary,nav a{transition:color .16s,background-color .19s,border-color .17s}
+ }
+}
+:is(.brand,.mini,.wide) button:active .mini-mount img{filter:brightness(1.2)}
+:is(button,.pill,summary,a,select):not(:disabled):active{color:var(--focus);text-decoration-color:currentColor}
+button.pill.light:active{color:var(--ink);background:var(--focus)}
+
+/* Ink, labels and measurement columns have different approach axes. A stable
+   reading interval separates the two edges. Hit areas never move on hover. */
+@media screen and (prefers-reduced-motion:no-preference){
+ .world{--inset-unit:clamp(12px,1.48vw,25px)}
+ [data-phrase]{
+   --offset:calc(var(--inset-unit) * var(--arrive,0));
+   --cutoff:calc(100% * var(--mist,0));
+   --density:.32;
+   opacity:calc(1 - var(--density) * var(--mist,0));
+   translate:var(--offset) 0;
+ }
+ [data-phrase=heading]{
+   --density:.23;translate:calc(var(--offset)*-.82) 0;
+   clip-path:inset(-.16em calc(var(--cutoff)*.78 - .16em) -.16em -.16em)
+ }
+ [data-phrase=edge]{translate:calc(var(--offset)*-.52) 0;--density:.46}
+ [data-phrase=seal],[data-phrase=number],.wide .samples [data-phrase=label]{transform-origin:top center}
+ [data-phrase=number]{translate:calc(var(--offset)*-.61) 0;scale:calc(1 - var(--mist,0)*.13);--density:.43}
+ [data-phrase=tally]{translate:calc(var(--offset)*-.44) 0;--density:.39}
+ [data-phrase=line]{translate:calc(var(--offset)*.83) 0}
+ [data-phrase=tab]{translate:calc(var(--offset)*.38) 0;--density:.44}
+ [data-phrase=work]{translate:calc(var(--offset)*-.56) 0;--density:.24}
+ [data-phrase=question]{translate:calc(var(--offset)*-.61) 0;--density:.36}
+ [data-phrase=question] span{clip-path:inset(-.18em calc(var(--cutoff)*.52 - .18em) -.18em -.18em)}
+ [data-phrase=right]{translate:calc(var(--offset)*-.85) 0;--density:.36}
+ [data-phrase=button]{translate:calc(var(--offset)*-.37) 0;--density:.34}
+ [data-phrase=footnote]{translate:calc(var(--offset)*.53) 0;--density:.46}
+ [data-phrase=label]{translate:calc(var(--offset)*.45) 0;--density:.48}
+ [data-phrase=amount]{translate:calc(var(--offset)*-.51) 0}
+ [data-phrase=digit]{translate:calc(var(--offset)*.5) 0;--density:.43}
+ [data-phrase=link]{translate:calc(var(--offset)*-.56) 0;--density:.56}
+ [data-phrase=seal]{translate:0;scale:calc(1 - var(--mist,0)*.16);--density:.46}
+ [data-phrase=signature]{translate:0;clip-path:inset(0 calc(var(--cutoff)*.83) 0 0)}
+ [data-phrase]:is(:focus-within,:focus-visible){opacity:1;translate:0 0;clip-path:none}
+ :is(.question[open],.question:focus-within) [data-phrase=question] span{clip-path:none}
+ .grid-lines i::after{
+   content:"";position:absolute;inset:auto 0;top:calc(var(--passage,0)*94%);
+   height:6%;background:linear-gradient(transparent,var(--rule),transparent);opacity:.54;
+ }
+ .grid-lines i:nth-child(2)::after{height:30%;top:calc(var(--passage,0)*70%)}
+ #hero .scene>.eyebrow{translate:calc(var(--exit,0)*-9px) 0}
+ .mini .model-head::before,.mini .model-head::after{scale:calc(1 - var(--exit,0)*.66) 1}
+ .mini .model-head::before{transform-origin:right}
+ .mini .model-head::after{transform-origin:left}
+ .mini .caption{translate:calc(var(--exit,0)*-4px) 0}
+ .intro .lead+p{translate:calc(var(--exit,0)*-5px) 0}
+ #hero>.notice{opacity:calc(1 - var(--exit,0)*.23)}
+ .folio::before,.folio::after{scale:calc(1 - var(--relay,0)*.87) 1}
+ .folio::before{transform-origin:left}
+ .folio::after{transform-origin:right}
+ .wide .model-head[data-phrase]{translate:none}
+ /* These labels are driven by document progress. They must not inherit
+    the brush's interpolation or lag behind a reverse gesture. */
+ .wide .samples .caption{transition:color .18s ease-out}
+ #variants>.side-label{transform-origin:top center}
+ .wide .samples button [data-phrase=label]{translate:none;scale:calc(1 - var(--mist,0)*.055)}
+ /* Inside the fixed sequence GSAP owns opacity, x/y and the camera.
+    Its normalisation of individual transforms must not overwrite the
+    local entry and release, even when seeking in reverse. */
+ #sequence[data-stage] [data-phrase]{opacity:1}
+ #sequence[data-stage] :is([data-phrase=button],[data-phrase=work],[data-phrase=footnote],[data-phrase=edge]){translate:calc(var(--offset)*-.47) 0!important}
+ #sequence[data-stage] [data-phrase=line]{translate:calc(var(--offset)*.83) 0!important}
+ #sequence[data-stage] [data-phrase=right]{translate:calc(var(--offset)*-.85) 0!important}
+ #sequence[data-stage] .work-r [data-phrase=label]{translate:calc(var(--offset)*.52) 0!important}
+ #sequence[data-stage] .wide .samples button [data-phrase=label]{scale:calc(1 - var(--mist,0)*.095)!important}
+ #sequence[data-stage] [data-phrase]:focus-within{translate:0 0!important}
+ #sequence:not([data-stage]) #services::after{
+   content:"";position:absolute;left:45.8%;bottom:calc(-1 * var(--pause) + 10px);
+   width:1px;height:calc(var(--pause) - 26px);pointer-events:none;
+   background:linear-gradient(transparent,var(--rule) 57%,var(--display));
+   opacity:calc(var(--relay,0)*.8);scale:1 var(--relay,0);transform-origin:top
+ }
+ /* The dark ledger is opaque at the overlap, but its edge is in existing
+    negative space, never covering the link or the last legible reading hold. */
+ #workshop[data-pass]>div{translate:0 var(--settle,0)}
+ #cost{isolation:isolate}
+ #cost::before{
+   content:"";pointer-events:none;position:absolute;inset:-4.2rem -4.8% -1.2rem;z-index:-1;
+   opacity:var(--pressure,0);background:linear-gradient(transparent,var(--canvas) 2.6rem)
+ }
+ #cost::after{
+   content:"";position:absolute;inset:-1.6rem 0 auto;pointer-events:none;
+   background:linear-gradient(to right,transparent,var(--rule) 47%,var(--line),transparent);
+   height:1px;opacity:calc(.12 + var(--pressure,0)*.78);
+   transform-origin:46% center;scale:var(--seam,0) 1
+ }
+ .bill .total{position:relative}
+ .bill .total::before{
+   content:"";position:absolute;left:0;top:-1px;width:100%;height:1px;
+   background:var(--display);opacity:calc(var(--seam,0)*.54);
+   scale:var(--seam,0) 1;transform-origin:left
+ }
+ #faq .question{position:relative}
+ #faq .question::before{
+   content:"";position:absolute;bottom:-1px;height:1px;width:100%;
+   background:var(--rule);opacity:.75;transform-origin:left center;
+   scale:var(--seam,0) 1
+ }
+ #colophon::before{scale:var(--seam,1) 1;transform-origin:right}
+ #contacts>.side-label{color:color-mix(in srgb,var(--quiet),var(--display) calc(100% * var(--seam,1)))}
+ @media(max-width:760px){
+   .world{--inset-unit:clamp(8px,2.7vw,15px)}
+   #sequence:not([data-stage]) #services::after{left:1.75%}
+   #variants .side-label[data-phrase]{translate:none;scale:calc(1 - var(--mist,0)*.05)}
+   #hero .intro .lead+p{translate:0}
+ }
+}

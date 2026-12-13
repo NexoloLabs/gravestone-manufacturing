@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {normalize,examples,empty,limits,content,rubles,channels} from '../app/data/content.ts'
-import {initial,service,setModel,message,changeSubject,summarizeLayout,summarizeSurvey} from '../app/data/request.ts'
+import {initial,service,setModel,message,changeSubject} from '../app/data/request.ts'
 
 test('Illustrative capacity and verified overflow stay separate; empty contacts stay empty',()=>{
   assert.deepEqual(normalize(empty),examples)
@@ -26,24 +26,22 @@ test('Costs are illustrative and never budgets',()=>{
 })
 test('A later goal cannot retain an incompatible selection',()=>{
  const d=setModel(initial(),'pair')
- const entry={...d,note:'Свой вопрос',facsimile:{slot:'row' as const,reserve:true}}
- assert.equal(setModel(entry,'solo').facsimile,null)
+ const entry={...d,note:'Свой вопрос'}
  const changed=changeSubject(service(service(entry,'carving'),'fitting'),'existing')
  assert.equal(changed.model,'')
- assert.equal(changed.facsimile,null)
  assert.equal(changed.note,entry.note)
  assert.deepEqual(changed.services,['fitting'])
  assert.doesNotMatch(message(changed),/две надписи/i)
 })
-test('Reservation, explicit omissions and grouping',()=>{
- assert.equal(summarizeLayout({slot:'one',reserve:true}),'Одно поле для надписи.')
- assert.match(summarizeLayout({slot:'row',reserve:true}),/рядом, второе поле/)
- assert.match(summarizeLayout({slot:'stack',reserve:false}),/друг под другом/)
- assert.equal(summarizeSurvey({}),'')
- const d={...service(initial(),'landscape'),choices:{base:'keep' as const,paving:'ask' as const,garden:'replace' as const}}
- assert.match(message(d),/Оставить: основание. Заменить: цветник. Нужна оценка мастера: покрытие./)
- assert.doesNotMatch(message(d),/ограда/)
- assert.deepEqual(service(d,'landscape',false).choices,{})
+test('Only ordinary service details, model, price, FAQ and free text enter the draft',()=>{
+ const d=service(setModel(initial(),'pair'),'landscape')
+ assert.deepEqual(Object.keys(d).sort(),['model','note','price','question','services','subject'])
+ assert.match(message(d),/двойной/)
+ assert.match(message(d),/благоустройство/)
+ assert.doesNotMatch(message(service(d,'landscape',false)),/благоустройство/)
+ const plain=service(changeSubject(initial(),'existing'),'landscape')
+ assert.match(message(plain),/существующем месте/)
+ assert.match(message(plain),/благоустройство/)
 })
 test('Empty draft is useful and choice controls never address a real recipient',()=>{
  assert.match(message(initial()),/определить состав работ/)

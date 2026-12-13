@@ -63,6 +63,15 @@ export function links(scene:()=>Stage|undefined){
  document.addEventListener('keydown',e=>{
    const active=document.activeElement,stage=scene()
    if(!stage||e.key!=='Tab'||!(active instanceof HTMLElement))return
+   if(active.id==='vista'){
+     const group=el('sequence'),r=group.getBoundingClientRect()
+     const progress=-r.top/Math.max(1,r.height-innerHeight)
+     const holds=group.dataset.holds!.split(',').map(Number)
+     const options=ids.filter((id,i)=>e.shiftKey?holds[i]<progress:holds[i]>progress)
+     const point=e.shiftKey?options.at(-1):options[0]
+     if(point){e.preventDefault();jump(point,true)}
+     return
+   }
    const chapter=active.closest<HTMLElement>('#vista > section')
    if(!chapter)return
    const controls=Array.from(chapter.querySelectorAll<HTMLElement>('button:enabled, input, [tabindex="0"], summary, a[href]')).filter(

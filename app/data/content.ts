@@ -47,12 +47,10 @@ export const channels=[
 ] as const
 export type ChannelId = typeof channels[number]['id']
 export const subjects={new:'Новый памятник',existing:'Работы на месте',unsure:'Пока не знаю'} as const
-export const zones={base:'Основание',garden:'Цветник',fence:'Ограда',paving:'Покрытие'} as const
-export const commands={keep:'Оставить',replace:'Заменить',ask:'Спросить'} as const
 export const examples:Collection={
   models:[
     {id:'solo',form:'single',label:'Одиночный',origin:'illustrative',summary:'Стела на тумбе, одно поле для надписи.',clarify:'Нужен ли портрет, цветник или только надпись?',description:'Одиночный памятник с закруглённым верхом на тумбе'},
-    {id:'pair',form:'double',label:'Двойной',origin:'illustrative',summary:'Две надписи на одной стеле.',clarify:'Обсудите, нужны ли отдельные портреты.',description:'Широкая стела для двух надписей'},
+    {id:'pair',form:'double',label:'Двойной',origin:'illustrative',summary:'Широкая стела для двух надписей.',clarify:'Обсудите, нужны ли отдельные портреты.',description:'Широкая стела для двух надписей'},
     {id:'ensemble',form:'complex',label:'Комплекс',origin:'illustrative',summary:'Стела, цветник и обрамление участка.',clarify:'Что уже есть на месте и что нужно сохранить?',description:'Памятник с низким цветником и окантовкой участка'},
   ],
   services:[
@@ -60,7 +58,7 @@ export const examples:Collection={
     {id:'sets',label:'Комплексы',origin:'illustrative',task:'Как расположить стелу, цветник и обрамление на одном участке.',question:'Какие элементы уже установлены и какие хотите добавить?'},
     {id:'engraving',label:'Гравировка',origin:'illustrative',task:'Что разместить на камне: надпись, портрет или растительный рельеф.',question:'Сколько нужно полей? Для первого разговора не нужны имена и фотографии.'},
     {id:'fitting',label:'Установка',origin:'illustrative',task:'Что понадобится для монтажа памятника на новом или существующем месте.',question:'Есть ли основание? Его пригодность можно определить только после осмотра.'},
-    {id:'landscape',label:'Благоустройство',origin:'illustrative',task:'Как оформить цветник, ограду и покрытие вокруг памятника.',question:'Что можно оставить, а что вы хотите заменить? Составьте список ниже.'}
+    {id:'landscape',label:'Благоустройство',origin:'illustrative',task:'Как оформить цветник, ограду и покрытие вокруг памятника.',question:'Какое покрытие уже есть на участке? В каком состоянии ограда?'}
   ],
   phases:[
     {id:'place',label:'Место и пожелания',body:'Опишите участок и то, что хотите на нём изменить.',origin:'illustrative'},

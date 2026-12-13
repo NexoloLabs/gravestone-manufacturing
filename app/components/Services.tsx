@@ -1,42 +1,15 @@
 'use client'
 import {useRef,useState,type KeyboardEvent} from 'react'
-import {content,illustrative,labels,limits,zones,commands,identity} from '../data/content'
-import {service,summarizeSurvey,type Survey} from '../data/request'
+import {content,illustrative,labels,limits,identity} from '../data/content'
+import {service} from '../data/request'
 import {useOrder} from './Request'
 import {Icon,Example,Note} from './Shared'
 import {Layer} from './Layer'
 
 const list=content.services, capacity=limits.services,total=list.length
-const zoneNames=Object.keys(zones) as Array<keyof typeof zones>
-const options=Object.keys(commands) as Array<keyof typeof commands>
-
-function SurveySheet({choices,update}:{choices:Survey;update:(x:Survey)=>void}){
- const {draft,open}=useOrder()
- const summary=summarizeSurvey(choices)
- function toggle(zone:keyof typeof zones,cmd:keyof typeof commands){
-   const next={...choices}
-   if(next[zone]===cmd)delete next[zone]
-   else next[zone]=cmd
-   update(next)
- }
- return <div id="site-care">
-   <h3>Что сохранить при замене памятника?</h3>
-   <p className="sub">Отметьте только то, что хотите обсудить. Повторное нажатие снимет выбор.</p>
-   <div className="survey">
-    {zoneNames.map(id=><div key={id} data-zone={id} role="group" aria-labelledby={'area-'+id}>
-     <span id={'area-'+id}>{zones[id]}</span>
-     {options.map(cmd=><button key={cmd} data-choice={cmd} aria-pressed={choices[id]===cmd} onClick={()=>toggle(id,cmd)}><span aria-hidden="true"/>{commands[cmd]}</button>)}
-    </div>)}
-   </div>
-   <p role="status">{summary||'Обсудить с мастером, что оставить на участке.'}</p>
-   <button className="pill" aria-haspopup="dialog" onClick={()=>open({...service(draft,'landscape'),choices})}>{labels.include}<Icon name="arrow"/></button>
-   <Note>Список пожеланий, а не заключение мастера. {labels.disclosure}</Note>
- </div>
-}
 function Work(){
  const {draft,open}=useOrder()
  const [selected,select]=useState(0)
- const [choices,update]=useState<Survey>(draft.choices)
  const tabs=useRef<HTMLDivElement>(null)
  const more=useRef<HTMLDetailsElement>(null)
  const chosen=list[selected]
@@ -80,7 +53,6 @@ function Work(){
        </div>
      </div>
      <Note show={illustrative(list)}>{chosen.origin==='illustrative'&&list.some(r=>r.origin==='verified')&&'Выбрана услуга для примера. '}{labels.disclosure}</Note>
-     {chosen.id==='landscape'&&<SurveySheet choices={choices} update={update}/>}
     </div>
   </section>
 }

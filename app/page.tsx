@@ -1,6 +1,6 @@
 import {content,identity,labels,limits,navigation,rubles,illustrative,type Estimate,type Phase,type Question} from './data/content'
 import {RequestProvider,Channels,MenuButton,QuestionButton,RequestButton} from './components/Request'
-import {Miniatures,Variants,Inscription} from './components/Variants'
+import {Miniatures,Variants} from './components/Variants'
 import {Services} from './components/Services'
 import {Layer} from './components/Layer'
 import {Icon,Example,Note} from './components/Shared'
@@ -35,6 +35,7 @@ function Pedestal(){
    <div className="stele">
     <i data-layer="support-seam"/>
     <Layer id="stele" shape="hero" sizes="(max-width:760px) 33vw, (min-aspect-ratio: 16/10) 23vw, 27vw" critical/>
+    <span className="raking-light" aria-hidden="true"><i/><i/></span>
     <div className="inlay">
      <i data-layer="inlay-bounce"/>
      <Layer id="inlay-contact" shape="leaf" sizes="(max-width:760px) 10vw, 7vw" eager/>
@@ -55,6 +56,13 @@ function Hero(){
         <Layer id="title-right" shape="titleRight" sizes="(max-width:760px) 40vw, 35vw" eager/>
        </h1>
        <Pedestal/>
+       <button id="still" aria-label="Остановить свет на камне" aria-pressed="false" title="Остановить свет на камне" type="button" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="11"/>
+          <path d="M10 8v8m4-8v8" strokeWidth="1.5"/>
+          <path d="M10 8l6 4-6 4Z" fill="currentColor" stroke="none"/>
+        </svg>
+       </button>
      </div>
      <div className="intro">
        <p className="lead">{identity.intro}</p>
@@ -180,12 +188,11 @@ export default function Home(){
      <Header/>
      <main>
        <Hero/>
-       <div id="sequence"><div id="vista">
+       <div id="sequence"><div id="vista" tabIndex={-1} role="group" aria-label="Варианты, состав работ и этапы">
          <Variants/>
-         <Inscription/>
          <Services/>
+         <Workshop/>
        </div></div>
-       <Workshop/>
        <Cost/>
        <Faq/>
      </main>

@@ -35,7 +35,7 @@ textarea[aria-invalid=true]{border-color:var(--error)}
 .reset {border-top:1px solid var(--rule);padding-top:1.25rem}
 .reset p{margin-bottom:1em}
 .reset button+button{margin-left:1em}
-@media (hover:hover) {.choices button:hover,.survey button:hover,.tabs button:hover,.all-services button:hover {color:var(--active)}}
+@media (hover:hover) {.choices button:hover,.tabs button:hover,.all-services button:hover {color:var(--active)}}
 @media(max-width:760px){
  dialog{width:100%;height:100dvh;max-height:100dvh;border:none;border-radius:0;font-size:16px}
  .dialog-sheet{padding-inline:6%;padding-bottom:max(2rem,env(safe-area-inset-bottom))}

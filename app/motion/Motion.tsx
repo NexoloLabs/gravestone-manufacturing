@@ -6,6 +6,8 @@ import {prepare} from './ready'
 import {links} from './navigation'
 import {details,eye} from './scene'
 import {gallery} from './feedback'
+import {score} from './score'
+import {daylight} from './grazing'
 
 type Desktop=typeof import('./stage')
 type Point={id:string;top:number;held?:boolean}
@@ -17,6 +19,7 @@ function mount(){
  const main=el('top')
  const events=[precise,reduce,'(any-pointer:coarse)','(orientation:portrait)']
  let stage:Stage|undefined, desktop:Desktop|undefined, scene:ReturnType<typeof details>|undefined
+ let engraving:ReturnType<typeof score>|undefined,light:ReturnType<typeof daylight>|undefined
  let pointer:Cleanup|undefined, slides:Cleanup|undefined
  let version=0,paint=0,refresh=0,key='',ready=false,paused=false,replaced=false
  let remembered:Point|null=null,view=''
@@ -25,7 +28,7 @@ function mount(){
  const currently=()=>ids.map(el)
  const gap=()=>Math.max(30,innerHeight*.044)
  function fits(){
-   return fine()&&!calm()&&(window.visualViewport?.scale??1)<=1.01&&!document.querySelector('#site-care,.all-services[open]')&&
+   return fine()&&!calm()&&(window.visualViewport?.scale??1)<=1.01&&!document.querySelector('.all-services[open],#workshop .extension[open]')&&
      currently().every(panel=>panel.offsetHeight+gap()*2<=innerHeight)
  }
  function focusPoint():Point|null{
@@ -54,12 +57,15 @@ function mount(){
  }
  function dispose(){
    cancelAnimationFrame(paint);paint=0
-   scene?.clean();stage?.destroy();pointer?.();slides?.()
+   engraving?.clean();light?.destroy();scene?.clean();stage?.destroy();pointer?.();slides?.()
+   engraving=light=undefined
    scene=stage=pointer=slides=undefined
  }
  function render(){
    paint=0
    if(!paused&&!document.hidden){
+     light?.sync()
+     engraving?.sample()
      scene?.render()
      // A CSS/media change can reflow the old stage before the resize event.
      // Do not sample that transient geometry as the visitor's reading position.
@@ -80,6 +86,8 @@ function mount(){
    if(!calm()){
      if(canHold)stage=desktop!.mountStage()
      scene=details()
+     engraving=score()
+     light=daylight()
      if(fine())pointer=eye()
      slides=gallery()
    }else{
@@ -87,9 +95,9 @@ function mount(){
    }
    if(previous){
      const fixed=stage?.target(previous.id)
-     // The survey is taller than the viewport, so restore its top and
+     // The open collection can exceed a viewport, so restore its top and
      // tab row instead of inheriting the temporarily centered, clipped pose.
-     const y=!stage&&previous.id==='services'&&document.querySelector('#site-care,.all-services[open]')
+     const y=!stage&&['workshop','services'].includes(previous.id)&&document.querySelector('.all-services[open],#workshop .extension[open]')
        ? Math.max(26,previous.top)
        : previous.held&&!stage?Math.max(24,(innerHeight-el(previous.id).offsetHeight)/2):previous.top
      const delta=el(previous.id).getBoundingClientRect().top-y
@@ -130,7 +138,7 @@ function mount(){
    for(const record of records){
      const e=record.target
      if(!(e instanceof Element))continue
-     if(e.matches('#vista,.samples,.tabs,.scheme,.configure,#service-detail,.phases,.shelf')){
+     if(e.matches('#vista,.samples,.tabs,#service-detail,.phases,.shelf,.work-r,.extension')){
        replaced=true
        if(e.id==='vista')observe()
        resize();return
@@ -159,6 +167,8 @@ function mount(){
    window.addEventListener('pageshow',resume,{signal})
    window.visualViewport?.addEventListener('resize',resize,{passive:true,signal})
    document.addEventListener('studio:paint',redraw,{signal})
+   document.addEventListener('focusin',redraw,{signal})
+   document.addEventListener('focusout',redraw,{signal})
    window.addEventListener('pagehide',()=>{pointer?.();pointer=undefined;paused=true},{signal})
    window.addEventListener('pageshow',e=>{
      if(e.persisted){paused=false;setup(true)}

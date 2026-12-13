@@ -7,8 +7,7 @@ import {camera,clamp,el,find,ids,write,type Stage} from './geometry'
 export function mountStage():Stage{
  gsap.registerPlugin(ScrollTrigger)
  const root=el('sequence'), stage=el('vista')
- const [variants,layout,work]=ids.map(el)
- const panels=[variants,layout,work]
+ const panels=ids.map(el)
  const h=innerHeight
  const {travel,a,b,c,d,stops}=camera(panels.map(e=>e.offsetHeight),h)
  root.style.setProperty('--view',h+'px')
@@ -20,17 +19,32 @@ export function mountStage():Stage{
  const left=(t:number)=>Math.round(t*root.clientWidth)
  const y=Math.min(h*.038,34)
  let last=-1, trigger:ScrollTrigger
+ let returned:HTMLElement|null=null
  function current(p:number){
    const between=(p>first(.22)&&p<first(.89))||(p>second(.19)&&p<second(.91))
    const active=between?3:p<first(.54)?0:p<second(.54)?1:2
    if(active===last)return
    last=active
    root.dataset.chapter=panels[active]?.id??'crossing'
+   // A wheel gesture can cross a scene while a control still owns focus.
+   // First hand focus to the visible group. Do not let inert drop it on
+   // <body>, and never enable a control on a partially exposed chapter.
+   const owner=document.activeElement
+   if(owner instanceof HTMLElement&&panels.some((pane,i)=>i!==active&&pane.contains(owner))){
+     if(owner.tabIndex>=0)returned=owner
+     stage.focus({preventScroll:true})
+   }
    panels.forEach((element,i)=>{element.inert=i!==active})
+   const pane=panels[active]
+   if(pane&&document.activeElement===stage){
+     const target=returned&&pane.contains(returned)?returned:pane
+     returned=null
+     target.focus({preventScroll:true})
+   }
  }
  const context=gsap.context(()=>{
    const tl=gsap.timeline({paused:true,defaults:{ease:'power1.inOut'}})
-   // Keep normalization independent of the last drawing track.
+   // Keep normalization independent of the last text track.
    tl.to({n:0},{n:1,duration:1,ease:'none'},0)
    const query=(selector:string)=>find<HTMLElement>(selector,stage)
    const exit=(target:string|Element,from:number,to:number,pose:gsap.TweenVars={})=>{
@@ -53,53 +67,64 @@ export function mountStage():Stage{
    for(const node of mounts){
      const x=node.offsetLeft+node.offsetWidth/2
      const axis=clamp(x/root.clientWidth-.5,-.4,.4)
-     const delta=Math.abs(axis)<.085?.26:axis<0?.1:.14
+     const delta=Math.abs(axis)<.085?.285:axis<0?.1:.14
      const mount=node.querySelector('.mini-mount')!
      exit(mount,first(delta),first(.56+delta),{
        x:left(axis*.43),y:Math.abs(axis)<.085?y:-y*.55,
        clipPath:Math.abs(axis)<.085?'inset(74% 0% 0% 0%)':'inset(0% 0% 0% 0%)'})
      for(const label of node.querySelectorAll('.caption,.example'))exit(label,first(delta*.6),first(.31+delta),{y:.4*y})
    }
-   // Outline first, then the actual layout and controls. The matched-state
-   // mechanism lives inside these groups and never has to drive the scene.
-   enter('#inscription>.side-label',first(.45),first(.73))
-   const paths=find<SVGPathElement>('.scheme path',stage)
-   paths.forEach((path,i)=>{
-     const offset=first(.28+.14*i)
-     // The SVG is calibrated to pathLength=1. Rounding CSS px would
-     // convert both strokes into a single jump at 50% progress.
-     tl.fromTo(path,{strokeDasharray:'1',strokeDashoffset:1},{autoRound:false,strokeDashoffset:0,ease:'power1.out',duration:first(.81+.09*i)-offset},offset)
-     tl.to(path,{autoRound:false,strokeDashoffset:-1,duration:second(.67)-second(.21+.06*i)},second(.21+.06*i))
-   })
-   enter('.scheme [data-field]',first(.61),first(.88))
-   enter('.configure h2',first(.45),first(.77),{y,clipPath:'inset(0% 0% 22% 0%)'})
-   enter('.configure .choices,.configure .reserve',first(.67),first(.91),{x:y*.61})
-   enter('.configure [role=status]',first(.72),first(.94))
-   enter('.configure .pill,.configure .notice',first(.78),b,{y:y*.38})
-   exit('.configure .choices,.configure .reserve',c,second(.32),{x:y*.56})
-   exit('.configure [role=status],.configure .notice',c,second(.27))
-   exit('.configure .pill',second(.02),second(.31),{y:y*.44})
-   exit('.configure h2',second(.10),second(.41),{x:y})
-   exit('#inscription>.side-label',second(.05),second(.37))
-   exit('.scheme [data-field]',second(.12),second(.36))
-   enter('#services-title',second(.22),second(.57),{clipPath:'inset(0% 85% 0% 0%)'})
-   enter('#services>.side-label',second(.46),second(.82))
+   // The arc closes while the new heading opens along the upper edge.
+   enter('#services-title',first(.355),first(.624),{clipPath:'inset(0% 85% 0% 0%)'})
+   enter('#services>.side-label',first(.46),first(.82))
    const tabs=query('#services .tabs button')
    tabs.forEach((tab,i)=>{
      const j=i/Math.max(1,tabs.length-1)
-     const begin=second(.43+.12*j)
-     tl.from(tab,{y:y*.5,opacity:0,duration:second(.65+.09*j)-begin},begin)
+     const begin=first(.56+.10*j)
+     tl.from(tab,{y:y*.5,opacity:0,duration:first(.76+.08*j)-begin},begin)
    })
-   tl.fromTo(stage,{'--rule-in':0},{'--rule-in':1,duration:second(.71)-second(.44)},second(.44))
-   tl.fromTo(stage,{'--twig-lines':0},{'--twig-lines':1,duration:second(.89)-second(.65)},second(.65))
-   enter('.all-services',second(.67),second(.84))
-   enter('.relief',second(.33),second(.83),{x:-y*1.12,y:y*1.55})
-   tl.fromTo('.relief',{'--unfold':'4%'},{'--unfold':'100%',duration:second(.83)-second(.33)},second(.33))
-   enter('.work-l h3,.work-l p',second(.60),second(.86),{x:-y*.74})
-   enter('.work-r .pager',second(.62),second(.88),{y:-y*.74})
-   enter('.work-r .dots',second(.70),second(.91))
-   enter('.work-r h3,.work-r p',second(.68),second(.94),{x:y*.82})
-   enter('.work-l .pill,#service-detail>.notice',second(.77),d,{y:y*.38})
+   tl.fromTo(stage,{'--rule-in':0},{'--rule-in':1,duration:first(.71)-first(.44)},first(.44))
+   tl.fromTo(stage,{'--twig-lines':0},{'--twig-lines':1,duration:first(.89)-first(.65)},first(.65))
+   enter('.all-services',first(.67),first(.84))
+   enter('.relief',first(.53),first(.86),{x:-y*1.12,y:y*1.55})
+   tl.fromTo('.relief',{'--unfold':'4%'},{'--unfold':'100%',duration:first(.86)-first(.53)},first(.53))
+   enter('.work-l h3,.work-l p',first(.67),first(.86),{x:-y*.74})
+   enter('.work-r .pager',first(.62),first(.88),{y:-y*.74})
+   enter('.work-r .dots',first(.70),first(.91))
+   enter('.work-r h3,.work-r p',first(.68),first(.94),{x:y*.82})
+   enter('.work-l .pill,#service-detail>.notice',first(.77),b,{y:y*.38})
+   // 02 → 03: the gilded relief gives up its baseline to the progress
+   // rule. Separate destinations for lettering, tabs, dots and captions.
+   exit('#service-detail>.notice,.work-l .pill',c,second(.19),{y:-.38*y})
+   exit('.work-r .dots,.work-r .pager',second(.015),second(.23),{y:-.48*y})
+   exit('.work-r h3,.work-r p',second(.03),second(.26),{x:y*.70})
+   exit('.work-l h3,.work-l p',second(.045),second(.31),{x:-y*.74})
+   exit('.all-services,#services>.side-label',c,second(.25))
+   tabs.forEach((tab,i)=>{
+     const j=i/Math.max(1,tabs.length-1)
+     exit(tab,second(.065+.09*j),second(.28+.09*j),{y:-.43*y})
+   })
+   tl.to(stage,{'--rule-in':0,duration:second(.38)-second(.09)},second(.09))
+   tl.to(stage,{'--twig-lines':0,duration:second(.34)-second(.10)},second(.10))
+   exit('#services-title',second(.12),second(.40),{clipPath:'inset(0% 0% 0% 100%)'})
+   exit('.relief',second(.36),second(.71),{x:-y*1.16,y:-y*.53,'--unfold':'4%'})
+   enter('#workshop .eyebrow',second(.25),second(.46),{x:-.53*y})
+   enter('#workshop-title',second(.285),second(.54),{clipPath:'inset(-2% 83% -2% -2%)',x:-y*.58})
+   enter('#workshop .under',second(.45),second(.72),{y:.52*y})
+   const stem=query('#workshop .shelf>.phases')[0]
+   tl.fromTo(stem,{'--line-end':0,'--line-show':.82,borderLeftColor:'transparent'},
+     {'--line-end':1,'--line-show':0,borderLeftColor:getComputedStyle(stem).borderLeftColor,duration:second(.91)-second(.40)},second(.40))
+   const rows=query('#workshop .shelf>.phases li')
+   rows.forEach((row,i)=>{
+     const j=i/Math.max(1,rows.length-1)
+     const start=second(.4+.26*j)
+     tl.fromTo(row,{'--point':0},{'--point':1,duration:second(.55+.27*j)-start},start)
+     const key='#workshop .shelf>.phases li:nth-child('+(i+1)+')'
+     enter(key+' .num',start,second(.65+.22*j),{x:-.63*y})
+     enter(key+' h3',second(.43+.28*j),second(.63+.25*j),{x:.47*y})
+     enter(key+' p',second(.47+.27*j),second(.71+.23*j),{x:.83*y})
+   })
+   enter('#workshop .shelf>.notice,#workshop summary',second(.79),d,{y:.44*y})
    trigger=ScrollTrigger.create({
      trigger:root,animation:tl,scrub:true,start:'top top',end:()=>'+='+travel,
      onUpdate:self=>current(self.progress),onRefresh:self=>current(self.progress)

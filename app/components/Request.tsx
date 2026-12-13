@@ -1,7 +1,7 @@
 'use client'
 import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react'
 import {channels, content, identity, labels, navigation, subjects, type ChannelId} from '../data/content'
-import {changeSubject, initial, message, service, setModel, summarizeLayout, summarizeSurvey, type Draft} from '../data/request'
+import {changeSubject, initial, message, service, setModel, type Draft} from '../data/request'
 import {visit} from '../motion/navigation'
 import {Icon, Note, Example} from './Shared'
 
@@ -94,8 +94,6 @@ export function RequestProvider({children}:{children:ReactNode}){
          <span>{s.label}</span><Example yes={s.origin==='illustrative'}/></label>)}</div>
       </fieldset>
       {[
-        {title:draft.facsimile?summarizeLayout(draft.facsimile):'',remove:()=>set({...draft,facsimile:null})},
-        {title:summarizeSurvey(draft.choices),remove:()=>set({...draft,choices:{}})},
         {title:draft.price?labels.pricingText:'',remove:()=>set({...draft,price:false})},
         {title:content.questions.find(x=>x.id===draft.question)?.label,remove:()=>set({...draft,question:''})}
        ].map(q=>q.title?<div className="included" key={q.title}><span>{q.title}</span><button className="iconbtn" onClick={q.remove} aria-label={'Убрать: '+q.title}><Icon name="close" size={16}/></button></div>:null)}

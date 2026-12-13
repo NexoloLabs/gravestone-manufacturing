@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './global.css'
 import './motion/motion.css'
+import './motion/engraving.css'
 import {identity} from './data/content'
 const serif=localFont({src:'./fonts/cormorant-garamond.woff2',weight:'500',display:'swap',adjustFontFallback:'Times New Roman',variable:'--serif-face'})
 const body=localFont({src:[{path:'./fonts/source-sans-regular.woff2',weight:'400'},{path:'./fonts/source-sans-medium.woff2',weight:'500'}],variable:'--sans-face',display:'swap',adjustFontFallback:'Arial'})

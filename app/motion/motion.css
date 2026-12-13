@@ -33,6 +33,9 @@ img[data-shape]{background-size:contain;background-position:center;background-re
 #sequence[data-stage] .tabs{border-color:color-mix(in srgb,var(--line) calc(var(--rule-in,1)*100%),transparent)}
 #sequence[data-stage] [inert]{pointer-events:none}
 
+@media(prefers-reduced-motion:no-preference){
+ .wide:has(.pager) .samples,.mini:has(.pager) .samples{overflow:clip;overflow-clip-margin:5px}
+}
 /* Ground, stem, inlay and occlusion share the same camera. */
 @media(prefers-reduced-motion:no-preference){
  .sculpture{translate:var(--eye-x,0px) calc(var(--pedestal,0px) + var(--eye-y,0px))}
@@ -50,8 +53,8 @@ img[data-shape]{background-size:contain;background-position:center;background-re
  .phases{position:relative}
  .phases::before{content:"";position:absolute;width:1px;left:-1px;inset-block:0;background:var(--display);opacity:var(--line-show,0);transform-origin:top;transform:scaleY(var(--line-end,0))}
  .phases li::before{opacity:var(--point,1)}
- .samples>button .caption::after,.tabs [role=tab],.dots i,.mini .samples button,.survey button span,.choices button{transition:background-color .19s,border-color .17s,color .17s}
- .survey button[aria-pressed=true] span::after,.choices button[aria-pressed=true]::before,input[type=checkbox]:checked{animation:mark-choice .19s ease-out}
+ .samples>button .caption::after,.tabs [role=tab],.dots i,.mini .samples button,.choices button{transition:background-color .19s,border-color .17s,color .17s}
+ .choices button[aria-pressed=true]::before,input[type=checkbox]:checked{animation:mark-choice .19s ease-out}
  :is(.under,.pill,.ring,#menu-list a) svg{transition:translate .18s ease-out}
  :is(.pill,.ring,#menu-list a):is(:active,:focus-visible) [data-icon=arrow],.ring:enabled:active [data-icon=right]{translate:3px 0}
  .ring:enabled:active [data-icon=left]{translate:-3px 0}
@@ -98,23 +101,6 @@ img[data-shape]{background-size:contain;background-position:center;background-re
  #sequence[data-stage],#sequence[data-stage] #vista{display:contents}
  #vista *,.fragment,#contacts-title{opacity:1!important;visibility:visible!important;clip-path:none!important;translate:none!important}
 }
-
-/* The reservation protocol stays React-owned. Geometry responds to the actual
-   one/two-slot drawing, not to an animation timer or a new estimate. */
-@media(prefers-reduced-motion:no-preference){
- .scheme [data-field]{transition:transform .34s cubic-bezier(.2,.62,.22,1)}
- .scheme [data-field] rect{transition:x .32s ease,width .32s ease,stroke-dasharray .26s ease,opacity .18s ease}
- .scheme [data-field=second]{animation:second-slot .33s ease-out}
- .scheme [data-reserve=true] rect{animation:mark-reserve .28s ease-out}
- .wide:has(.pager) .samples,.mini:has(.pager) .samples{overflow:clip;overflow-clip-margin:5px}
- @media(max-width:760px){
-    .scheme [data-field],.scheme [data-field] rect{transition-duration:.21s}
-    .scheme [data-field=second],.scheme [data-reserve=true] rect{animation-duration:.2s}
- }
-}
-@keyframes second-slot{from{clip-path:inset(0 100% 0 0) fill-box}to{clip-path:inset(0 0 0 0) fill-box}}
-@keyframes mark-reserve{from{stroke-dashoffset:11;opacity:.5}to{stroke-dashoffset:0;opacity:1}}
-
 
 @media(prefers-reduced-motion:no-preference){
  .relief{mask-image:linear-gradient(to top right,#000 var(--unfold,100%),transparent calc(var(--unfold,100%) + 16%))}

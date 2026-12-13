@@ -1,8 +1,7 @@
 'use client'
 import {visit} from '../motion/navigation'
-import {useState} from 'react'
 import {content,illustrative,labels,limits} from '../data/content'
-import {setModel,summarizeLayout,type Inscription as Plan} from '../data/request'
+import {setModel} from '../data/request'
 import {useOrder} from './Request'
 import {Counter,Example,Icon,Note} from './Shared'
 import {Layer} from './Layer'
@@ -69,51 +68,3 @@ export function Variants(){
    <Note show={preview}>{labels.gallery} {labels.disclosure}</Note>
  </section>
 }
-
-function Scheme({state}:{state:Plan}){
- const {slot,reserve}=state
- const frames=slot==='one'?[[69,106,144]]:slot==='row'?[[30,106,104],[148,106,104]]:[[69,75,144],[69,162,144]]
- return <svg viewBox="0 0 282 292" aria-hidden="true" className="scheme" data-layer="inscription-lines">
-   <g fill="none" stroke="currentColor" strokeWidth="1.1">
-   <path pathLength="1" d="M18 248V92Q18 60 68 45Q121 31 141 9Q161 31 214 45Q264 60 264 92V248ZM7 248H275V270H7ZM0 274H282"/>
-   <path pathLength="1" d="M23 241V92Q23 64 69 50Q115 40 141 18" opacity=".55"/>
-   </g>
-   {frames.map(([x,y,w],i)=>{
-    const blank=i===1&&reserve
-    return <g data-field={i===0?'first':'second'} data-reserve={blank} transform={'translate('+(x+w/2)+' '+y+')'} key={i}>
-     <rect x={-w/2} width={w} height="70" rx="1" fill="none" stroke="currentColor" strokeDasharray={blank?'4 5':undefined} opacity={blank?1:0.5}/>
-     <text x="0" y={blank?41:30} textAnchor="middle" fill="currentColor">{blank?'Резерв':'Имя'}</text>
-     {!blank&&<text x="0" y={54} textAnchor="middle" fill="currentColor">Даты</text>}
-    </g>
-   })}
-  </svg>
-}
-function Lettering(){
- const {draft,open}=useOrder()
- const [state,change]=useState<Plan>(draft.facsimile??{slot:'one',reserve:false})
- const pair=state.slot!=='one'
- const example='Как оставить место для второй надписи?'
- return <section tabIndex={-1} id="inscription" aria-labelledby="inscription-title" className="inscription inset">
-   <span aria-hidden="true" className="side-label">Надпись</span>
-   <div className="drawing"><Scheme state={state}/></div>
-   <div className="configure">
-   <h2 id="inscription-title">{example}</h2>
-   <div className="choices" role="group" aria-label="Число полей">
-    <button aria-pressed={!pair} onClick={()=>change({slot:'one',reserve:false})}>Одно поле</button>
-    <button aria-pressed={pair} onClick={()=>{if(!pair)change({slot:'row',reserve:false})}}>Два поля</button>
-   </div>
-   {pair&&<>
-    <div className="choices" role="group" aria-label="Расположение двух надписей">
-     <button aria-pressed={state.slot==='row'} onClick={()=>change({...state,slot:'row'})}>Рядом</button>
-     <button aria-pressed={state.slot==='stack'} onClick={()=>change({...state,slot:'stack'})}>Друг под другом</button>
-    </div>
-    <label className="reserve"><input type="checkbox" checked={state.reserve} onChange={e=>change({...state,reserve:e.target.checked})}/>Оставить второе поле свободным</label>
-   </>}
-   <p role="status">{summarizeLayout(state)}</p>
-   <button className="pill" aria-haspopup="dialog" onClick={()=>open({facsimile:state,subject:'new'})}>{labels.include}<Icon name="arrow"/></button>
-   <Note>Схема для обсуждения. Подойдёт ли расположение, уточните у мастера. {labels.disclosure}</Note>
-   </div>
- </section>
-}
-export function Inscription(){const {revision}=useOrder();return <Lettering key={revision}/>}
-

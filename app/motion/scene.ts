@@ -56,7 +56,6 @@ export function details(){
  const image=shard.querySelector('img')!
  const arc=el('variants').querySelector<SVGElement>('[data-layer=arc]')!
  const gallery=arc.parentElement!
- const drawing=document.querySelector<HTMLElement>('.drawing')!
  const aisle=document.querySelector<HTMLElement>('.folio')!
  const relief=aisle.querySelector<HTMLElement>('.relief')!
  const chapter=el('services-title')
@@ -75,8 +74,7 @@ export function details(){
    original.clear()
  }
  const local=!fine()
- const paths=find<SVGPathElement>('.scheme path')
- const lines=find<HTMLElement>('.phases')
+ const lines=el('sequence').dataset.stage?[]:find<HTMLElement>('.phases')
  const models=find<HTMLElement>('.wide [data-model]')
  const branch=relief.querySelector('img')!
  const pin=el('sequence').dataset.stage==='pinned'
@@ -85,7 +83,6 @@ export function details(){
    const hero=stone.getBoundingClientRect()
    const spark=inlay.getBoundingClientRect()
    const group=gallery.getBoundingClientRect()
-   const shape=drawing.getBoundingClientRect()
    const olive=relief.getBoundingClientRect()
    const lettering=chapter.getBoundingClientRect()
    const slab=shard.getBoundingClientRect()
@@ -125,12 +122,6 @@ export function details(){
      set(node,'opacity',fixed(1-.7*t))
    })
    if(!pin){
-     const u=incoming(shape.top,shape.height)
-     paths.forEach((path,i)=>{
-       set(path,'stroke-dasharray','1')
-       set(path,'stroke-dashoffset',fixed(1-range(u,i*.15,.94)))
-     })
-     for(const box of find<SVGGElement>('.scheme [data-field]'))set(box,'opacity',fixed(range(u,.41,.92)))
      const s=incoming(lettering.top,lettering.height)
      mask(chapter,0,(1-s)*.76)
      if(branch.dataset.quality==='full'){
