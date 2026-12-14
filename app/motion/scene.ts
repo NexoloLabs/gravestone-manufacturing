@@ -4,6 +4,7 @@ import {clamp,el,find,fine,range,smooth,write} from './geometry'
  *  eye response is independent of page progress and never moves a button. */
 export function eye(){
  const stone=el('sculpture')
+ const camera=stone.parentElement!
  const events=new AbortController(), {signal}=events
  let x=0,y=0,tx=0,ty=0,last=0,frame=0
  function settle(now:number){
@@ -12,8 +13,8 @@ export function eye(){
    last=now
    const done=Math.hypot(tx-x,ty-y)<.018
    if(done){x=tx;y=ty}
-   write(stone,'--eye-x',x.toFixed(2)+'px')
-   write(stone,'--eye-y',y.toFixed(2)+'px')
+   write(camera,'--eye-x',x.toFixed(2)+'px')
+   write(camera,'--eye-y',y.toFixed(2)+'px')
    frame=done?0:requestAnimationFrame(settle)
  }
  function move(a=0,b=0){
@@ -24,6 +25,7 @@ export function eye(){
  }
  function release(){move()}
  function approach(e:PointerEvent){
+   if(!e.isTrusted)return
    if(e.pointerType!=='mouse'||!fine()){
      delete document.documentElement.dataset.pointer
      return release()
@@ -34,14 +36,14 @@ export function eye(){
    if(r.bottom<0||r.top>innerHeight)return release()
    const dx=(r.left+r.width*.5-e.clientX-x)/r.width
    const dy=(r.top+r.height*.46-e.clientY-y)/r.height
-   const d=Math.hypot(dx,dy*1.35)
-   const gain=range(d,.06,.27)*(1-range(d,.27,1.16))/Math.max(.14,d)
-   move(dx*gain*Math.min(r.width*.025,10),dy*gain*Math.min(r.height*.011,7))
+   const d=Math.hypot(dx,dy*1.23)
+   const gain=range(d,.018,.23)*(1-range(d,.30,1.34))/Math.max(.16,d)
+   move(dx*gain*Math.min(r.width*.042,17),dy*gain*Math.min(r.height*.014,9))
  }
  window.addEventListener('pointermove',approach,{signal,passive:true})
  document.documentElement.addEventListener('pointerleave',release,{signal})
  for(const event of ['scroll','blur','resize','pagehide','pointerdown'])window.addEventListener(event,release,{signal,passive:true})
- return ()=>{events.abort();delete document.documentElement.dataset.pointer;cancelAnimationFrame(frame);stone.style.removeProperty('--eye-x');stone.style.removeProperty('--eye-y')}
+ return ()=>{events.abort();delete document.documentElement.dataset.pointer;cancelAnimationFrame(frame);camera.style.removeProperty('--eye-x');camera.style.removeProperty('--eye-y')}
 }
 
 /** Scroll tracks outside the native held stage are read from real page
@@ -51,14 +53,12 @@ export function details(){
  const leaf=document.querySelector<HTMLImageElement>('[data-layer=bronze-inlay]')!
  const inlay=leaf.parentElement!
  const frame=el('closing-scene')
- const title=el('contacts-title')
  const shard=frame.querySelector<HTMLElement>('.fragment')!
  const image=shard.querySelector('img')!
  const arc=el('variants').querySelector<SVGElement>('[data-layer=arc]')!
  const gallery=arc.parentElement!
  const aisle=document.querySelector<HTMLElement>('.folio')!
  const relief=aisle.querySelector<HTMLElement>('.relief')!
- const chapter=el('services-title')
  const original=new Map<HTMLElement|SVGElement,Set<string>>()
  function set(e:HTMLElement|SVGElement,key:string,value:string){
    if(!original.has(e))original.set(e,new Set())
@@ -84,17 +84,15 @@ export function details(){
    const spark=inlay.getBoundingClientRect()
    const group=gallery.getBoundingClientRect()
    const olive=relief.getBoundingClientRect()
-   const lettering=chapter.getBoundingClientRect()
    const slab=shard.getBoundingClientRect()
-   const end=title.getBoundingClientRect()
-   const progress=lines.map(line=>line.getBoundingClientRect())
+   const progress=lines.map(line=>({rect:line.getBoundingClientRect(),points:(Array.from(line.children) as HTMLElement[]).map(node=>({node,y:node.offsetTop}))}))
    // A tall object should finish as its optical center clears the lower edge.
    // Short pages cannot scroll beyond their physical endpoint.
    const incoming=(top:number,size:number)=>{
      const finish=Math.max(top-travel,Math.min(h*.60,h*.84-Math.min(size*.69,h*.57)))
      return finish>=h*.91?1:range(h*.94-top,0,h*.94-finish)
    }
-   const parallax=smooth(scrollY/Math.max(1,hero.height*.73))
+   const parallax=smooth(scrollY/Math.max(1,hero.height*.67))
    set(stone,'--pedestal',fixed(-hero.height*(local?.009:.019)*parallax)+'px')
    set(silver,'--silver',fixed(hero.height*(local?.041:.071)*parallax)+'px')
    if(leaf.dataset.quality==='full'){
@@ -116,14 +114,13 @@ export function details(){
    mask(arcLine,0,(1-v)*.49,(1-v)*.49)
    models.forEach((node,i)=>{
      const axis=i/Math.max(1,models.length-1)-.5
-     const t=1-range(v,Math.abs(axis)*.3,1)
-     move(node,axis*group.width*(local?.065:.088)*t,
+     const t=1-range(v,Math.abs(axis)*.18,.92)
+     // Sweep inwards from the sides within the reserved horizontal gutter.
+     move(node,axis*group.width*(local?.042:.118)*t,
        group.height*(Math.abs(axis)<.2?.092:-.061)*t)
-     set(node,'opacity',fixed(1-.7*t))
+     set(node,'opacity',fixed(1-.54*t))
    })
    if(!pin){
-     const s=incoming(lettering.top,lettering.height)
-     mask(chapter,0,(1-s)*.76)
      if(branch.dataset.quality==='full'){
        const t=1-incoming(olive.top,olive.height)
        move(branch,-olive.height*.075*t,olive.height*.12*t)
@@ -131,25 +128,28 @@ export function details(){
      }
    }
    lines.forEach((line,i)=>{
-     const rect=progress[i]
+     const {rect,points}=progress[i]
      if(!rect.height)return
-     const u=clamp((h*.72-rect.top)/rect.height)
+     const u=clamp((h*.77-rect.top)/rect.height)
      set(line,'--line-show',fixed(Math.sin(Math.PI*u)*.82))
      set(line,'--line-end',fixed(u))
      // Re-read the current record set when the extended list opens.
-     for(const item of Array.from(line.children) as HTMLElement[]){
-       const phase=range(u*rect.height,item.offsetTop-22,item.offsetTop+22)
+     for(const {node:item,y} of points){
+       const phase=range(u*rect.height,y-22,y+22)
        set(item,'--point',fixed(.43+phase*.57))
      }
    })
    const c=incoming(slab.top,slab.height)
-   if(image.dataset.quality==='full'){
-     const distance=(1-c)*(local?.07:.105)
+   // Reserve an identical initial pose on both sides of the lazy-decode
+   // threshold. The static preview shares this box; never reveal a failed layer.
+   if(image.dataset.quality!=='preview'){
+     const distance=(1-c)*(local?.093:.127)
      move(image,-slab.width*distance,slab.height*distance*.52)
      set(image,'--edge',fixed(56+44*c)+'%')
+   }else{
+     image.style.removeProperty('translate')
+     image.style.removeProperty('--edge')
    }
-   const text=incoming(end.top,end.height)
-   mask(title,0,0,(1-text)*.86)
  }
  return {render,clean}
 }

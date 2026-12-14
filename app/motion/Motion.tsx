@@ -1,7 +1,7 @@
 'use client'
 
 import {useEffect} from 'react'
-import {calm,el,fine,ids,precise,reduce,type Cleanup,type Stage} from './geometry'
+import {calm,desktopLayout,el,fine,ids,layout,mixed,precise,reduce,type Cleanup,type Stage} from './geometry'
 import {prepare} from './ready'
 import {links} from './navigation'
 import {details,eye} from './scene'
@@ -17,7 +17,7 @@ function mount(){
  const page=document.documentElement
  const scrollBox=el('sequence')
  const main=el('top')
- const events=[precise,reduce,'(any-pointer:coarse)','(orientation:portrait)']
+ const events=[layout,precise,mixed,reduce,'(any-pointer:coarse)','(orientation:portrait)']
  let stage:Stage|undefined, desktop:Desktop|undefined, scene:ReturnType<typeof details>|undefined
  let engraving:ReturnType<typeof score>|undefined,light:ReturnType<typeof daylight>|undefined
  let pointer:Cleanup|undefined, slides:Cleanup|undefined
@@ -80,11 +80,13 @@ function mount(){
    if(!reset&&!replaced&&nextKey===key){stage?.refresh();redraw();return}
    const nextView=viewport()
    const previous=nextView!==view&&remembered?remembered:focusPoint()
+   const active=document.activeElement
+   const control=active instanceof HTMLElement&&active.closest('#vista>section')&&active.tabIndex>=0?active:null
    view=nextView
    key=nextKey;replaced=false
    dispose()
    if(!calm()){
-     if(canHold)stage=desktop!.mountStage()
+     if(canHold)stage=desktop!.mountStage(previous?.id)
      scene=details()
      engraving=score()
      light=daylight()
@@ -104,7 +106,14 @@ function mount(){
      const dest=fixed??scrollY+delta
      if(Math.abs(dest-scrollY)>1)scrollTo({top:dest,behavior:'instant'})
    }
-   stage?.refresh();render()
+   stage?.refresh()
+   // Mounting the sticky stage can sample the old natural-flow Y before the
+   // reading hold is restored. Return focus to the genuine active control.
+   if(control?.isConnected&&!control.closest('[inert]')&&control.getClientRects().length&&
+      (document.activeElement===el('vista')||document.activeElement===el(previous?.id??'top'))){
+     control.focus({preventScroll:true})
+   }
+   render()
  }
  async function profile(){
    const token=++version
@@ -121,7 +130,37 @@ function mount(){
    }
    if(!signal.aborted&&token===version)setup()
  }
+ // Listen for the actual input switch only on an eligible desktop layout.
+ // Touch-first phones and tablets never attach the mouse camera.
+ let capabilities:AbortController|undefined, lastInput:string|undefined
+ function input(e:PointerEvent){
+   if(!e.isTrusted)return
+   const next=e.pointerType==='mouse'?'mouse':'touch'
+   const previous=fine()
+   if(page.dataset.input===next)return
+   page.dataset.input=lastInput=next
+   const enabled=fine()
+   if(enabled)page.dataset.brush=''
+   else delete page.dataset.brush
+   if(previous!==enabled)resize()
+ }
+ function bindInput(){
+   if(desktopLayout()&&(matchMedia(precise).matches||matchMedia(mixed).matches||lastInput)){
+     if(lastInput)page.dataset.input=lastInput
+     if(fine()&&lastInput==='mouse')page.dataset.brush=''
+     else delete page.dataset.brush
+     if(capabilities)return
+     capabilities=new AbortController()
+     for(const name of ['pointermove','pointerdown'] as const){
+       window.addEventListener(name,input,{passive:true,capture:true,signal:capabilities.signal})
+     }
+   }else{
+     capabilities?.abort();capabilities=undefined
+     delete page.dataset.input;delete page.dataset.brush
+   }
+ }
  function resize(){
+   bindInput()
    cancelAnimationFrame(refresh)
    refresh=requestAnimationFrame(()=>{if(ready&&!signal.aborted&&!paused)void profile()})
  }
@@ -147,6 +186,7 @@ function mount(){
  })
  async function start(){
    // An interrupted optional chunk must never strand a ready document.
+   bindInput()
    const initial=profile()
    let alarm=0
    const timeout=new Promise<string>(resolve=>{
@@ -200,7 +240,8 @@ function mount(){
    }
  })
  return ()=>{
-   lifetime.abort()
+   lifetime.abort();capabilities?.abort()
+   delete page.dataset.input;delete page.dataset.brush
    cancelAnimationFrame(refresh);measurements.disconnect();selection.disconnect()
    dispose();nav.destroy()
    delete page.dataset.coordinator

@@ -35,11 +35,12 @@ img[data-shape]{background-size:contain;background-position:center;background-re
 
 @media(prefers-reduced-motion:no-preference){
  .wide:has(.pager) .samples,.mini:has(.pager) .samples{overflow:clip;overflow-clip-margin:5px}
+ .variants{overflow-x:clip}
 }
 /* Ground, stem, inlay and occlusion share the same camera. */
 @media(prefers-reduced-motion:no-preference){
  .sculpture{translate:var(--eye-x,0px) calc(var(--pedestal,0px) + var(--eye-y,0px))}
- #headline{translate:0 var(--silver,0px)}
+ #headline{translate:calc(var(--eye-x,0px) * -.5) calc(var(--silver,0px) - var(--eye-y,0px) * .46)}
  .inlay::after{
    content:"";position:absolute;inset:0;opacity:var(--spark,0);pointer-events:none;
    mask:var(--leaf,none) center/100% 100% no-repeat;
@@ -74,12 +75,13 @@ img[data-shape]{background-size:contain;background-position:center;background-re
     block-size:0;overflow:clip;opacity:0;
     transition:block-size .21s ease,content-visibility .21s allow-discrete,opacity .18s
    }
+   #vista details::details-content{transition-property:opacity}
    details[open]::details-content{block-size:auto;opacity:1;overflow-clip-margin:6px}
  }
  @supports not ((interpolate-size:allow-keywords) and selector(details::details-content)){
    details[open]>:not(summary){animation:expose .2s ease-out}
  }
- @media(min-width:1024px) and (hover:hover) and (pointer:fine){
+ @media(min-width:1024px){
    html[data-pointer=mouse] :is(.pill,#menu-list a):hover [data-icon=arrow],html[data-pointer=mouse] .ring:enabled:hover [data-icon=right]{translate:4px 0}
    html[data-pointer=mouse] .ring:enabled:hover [data-icon=left]{translate:-4px 0}
    html[data-pointer=mouse] .pill:hover [data-icon=up]{translate:0 -3px}

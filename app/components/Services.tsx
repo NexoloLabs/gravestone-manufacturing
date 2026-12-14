@@ -13,7 +13,8 @@ function Work(){
  const tabs=useRef<HTMLDivElement>(null)
  const more=useRef<HTMLDetailsElement>(null)
  const chosen=list[selected]
- const group=selected<capacity?[0,1,2,3,4]:[0,1,2,3,selected]
+ const group=list.slice(0,capacity).map((_,i)=>i)
+ if(selected>=group.length)group[group.length-1]=selected
  function activate(i:number,focus=false){
    select(i)
    if(focus)requestAnimationFrame(()=>tabs.current?.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus())

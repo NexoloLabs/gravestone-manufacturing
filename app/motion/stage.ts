@@ -4,7 +4,7 @@ import {camera,clamp,el,find,ids,write,type Stage} from './geometry'
 
 /** One continuous background. Only the original foreground objects have tracks.
  *  Native scrolling determines every intermediate pose, in either direction. */
-export function mountStage():Stage{
+export function mountStage(resumeId?:string):Stage{
  gsap.registerPlugin(ScrollTrigger)
  const root=el('sequence'), stage=el('vista')
  const panels=ids.map(el)
@@ -16,12 +16,17 @@ export function mountStage():Stage{
  root.dataset.holds=stops.join(',')
  root.dataset.edges=[a,b,c,d].join(',')
  const first=(t:number)=>a+(b-a)*t, second=(t:number)=>c+(d-c)*t
- const left=(t:number)=>Math.round(t*root.clientWidth)
+ const width=root.clientWidth
  const y=Math.min(h*.038,34)
+ // ScrollTrigger samples the old flow position before the new hold is
+ // restored. During that synchronous mount keep focus in the same chapter.
+ let mounting=true
+ const resume=panels.findIndex(p=>p.id===resumeId)
  let last=-1, trigger:ScrollTrigger
  let returned:HTMLElement|null=null
  function current(p:number){
-   const between=(p>first(.22)&&p<first(.89))||(p>second(.19)&&p<second(.91))
+   if(mounting&&resume>=0)p=stops[resume]
+   const between=(p>first(.125)&&p<first(.79))||(p>second(.12)&&p<second(.81))
    const active=between?3:p<first(.54)?0:p<second(.54)?1:2
    if(active===last)return
    last=active
@@ -57,80 +62,74 @@ export function mountStage():Stage{
    }
    tl.fromTo(stage,{'--wash':'0%'},{'--wash':'-3%',duration:b-a},a)
      .to(stage,{'--wash':'5%',duration:d-c},c)
-   exit('#variants>.side-label',a,first(.31))
-   exit('.wide .model-head, #model-explain>.pill',a,first(.29),{y:-.44*y})
-   exit('.wide .explanation>div:first-of-type',first(.02),first(.30),{x:-.6*y})
-   exit('.wide .explanation>div:last-of-type',first(.055),first(.35),{x:.6*y})
-   exit('#variants>.notice',a,first(.23))
-   exit('[data-layer=arc]',first(.05),first(.47),{clipPath:'inset(0% 50% 0% 50%)'})
+   // The two flanks open out along the arc. Withdraw the middle stone as
+   // a whole: a cropped base must never be left floating above the gold.
+   exit('#variants>.side-label',first(.09),first(.25))
+   exit('.wide .model-head, #model-explain>.pill',first(.09),first(.21))
+   exit('.wide .explanation, #variants>.notice',first(.085),first(.235))
+   exit('[data-layer=arc]',first(.18),first(.58),{scaleX:.80,transformOrigin:'50% 80%'})
    const mounts=query('.wide button[data-model]')
+   // Measure the actual lettering, before setting its entrance pose.
+   // Particularly on compact notebooks the flanks must clear its baseline.
+   const clearTo=el('services-title').getBoundingClientRect().bottom+Math.min(20,.02*h)
    for(const node of mounts){
      const x=node.offsetLeft+node.offsetWidth/2
-     const axis=clamp(x/root.clientWidth-.5,-.4,.4)
-     const delta=Math.abs(axis)<.085?.285:axis<0?.1:.14
+     const axis=clamp(x/width-.5,-.4,.4)
+     const middle=Math.abs(axis)<.085
      const mount=node.querySelector('.mini-mount')!
-     exit(mount,first(delta),first(.56+delta),{
-       x:left(axis*.43),y:Math.abs(axis)<.085?y:-y*.55,
-       clipPath:Math.abs(axis)<.085?'inset(74% 0% 0% 0%)':'inset(0% 0% 0% 0%)'})
-     for(const label of node.querySelectorAll('.caption,.example'))exit(label,first(delta*.6),first(.31+delta),{y:.4*y})
+     const open=middle?.15:.19,closed=middle?.39:.57
+     const room=Math.max(0,clearTo-mount.getBoundingClientRect().top)
+     if(!middle)tl.to(mount,{y:Math.max(room,y*.47),duration:first(.28)-first(.145)},first(.145))
+     tl.to(mount,{
+       x:middle?0:Math.round(width*axis*.51),
+       ...(middle?{y:Math.max(room,y*1.52)}:{}),scale:middle?.75:.89,transformOrigin:'50% 92%',
+       duration:first(closed)-first(open)
+     },first(open))
+     exit(mount,first(middle?.24:.37),first(closed))
+     for(const label of node.querySelectorAll('.caption,.example'))exit(label,first(.10),first(.23))
    }
-   // The arc closes while the new heading opens along the upper edge.
-   enter('#services-title',first(.355),first(.624),{clipPath:'inset(0% 85% 0% 0%)'})
-   enter('#services>.side-label',first(.46),first(.82))
+   // The countersign is already a complete word as the central slot opens.
+   // The carved sprig rises from its root; the ink line restores the tabs.
+   enter('#services-title',first(.25),first(.405),{scale:.93,y:-y*.55,transformOrigin:'30% 90%'})
+   enter('#services>.side-label',first(.55),first(.72))
    const tabs=query('#services .tabs button')
-   tabs.forEach((tab,i)=>{
-     const j=i/Math.max(1,tabs.length-1)
-     const begin=first(.56+.10*j)
-     tl.from(tab,{y:y*.5,opacity:0,duration:first(.76+.08*j)-begin},begin)
-   })
-   tl.fromTo(stage,{'--rule-in':0},{'--rule-in':1,duration:first(.71)-first(.44)},first(.44))
-   tl.fromTo(stage,{'--twig-lines':0},{'--twig-lines':1,duration:first(.89)-first(.65)},first(.65))
-   enter('.all-services',first(.67),first(.84))
-   enter('.relief',first(.53),first(.86),{x:-y*1.12,y:y*1.55})
-   tl.fromTo('.relief',{'--unfold':'4%'},{'--unfold':'100%',duration:first(.86)-first(.53)},first(.53))
-   enter('.work-l h3,.work-l p',first(.67),first(.86),{x:-y*.74})
-   enter('.work-r .pager',first(.62),first(.88),{y:-y*.74})
-   enter('.work-r .dots',first(.70),first(.91))
-   enter('.work-r h3,.work-r p',first(.68),first(.94),{x:y*.82})
-   enter('.work-l .pill,#service-detail>.notice',first(.77),b,{y:y*.38})
-   // 02 → 03: the gilded relief gives up its baseline to the progress
-   // rule. Separate destinations for lettering, tabs, dots and captions.
-   exit('#service-detail>.notice,.work-l .pill',c,second(.19),{y:-.38*y})
-   exit('.work-r .dots,.work-r .pager',second(.015),second(.23),{y:-.48*y})
-   exit('.work-r h3,.work-r p',second(.03),second(.26),{x:y*.70})
-   exit('.work-l h3,.work-l p',second(.045),second(.31),{x:-y*.74})
-   exit('.all-services,#services>.side-label',c,second(.25))
-   tabs.forEach((tab,i)=>{
-     const j=i/Math.max(1,tabs.length-1)
-     exit(tab,second(.065+.09*j),second(.28+.09*j),{y:-.43*y})
-   })
-   tl.to(stage,{'--rule-in':0,duration:second(.38)-second(.09)},second(.09))
-   tl.to(stage,{'--twig-lines':0,duration:second(.34)-second(.10)},second(.10))
-   exit('#services-title',second(.12),second(.40),{clipPath:'inset(0% 0% 0% 100%)'})
-   exit('.relief',second(.36),second(.71),{x:-y*1.16,y:-y*.53,'--unfold':'4%'})
-   enter('#workshop .eyebrow',second(.25),second(.46),{x:-.53*y})
-   enter('#workshop-title',second(.285),second(.54),{clipPath:'inset(-2% 83% -2% -2%)',x:-y*.58})
-   enter('#workshop .under',second(.45),second(.72),{y:.52*y})
+   tl.fromTo(stage,{'--rule-in':0},{'--rule-in':1,duration:first(.74)-first(.43)},first(.43))
+   tl.fromTo(stage,{'--twig-lines':0},{'--twig-lines':1,duration:first(.78)-first(.52)},first(.52))
+   enter('.relief',first(.39),first(.485))
+   tl.fromTo('.relief',{'--unfold':'32%',rotation:-11,scale:.86,transformOrigin:'27% 93%'},
+     {'--unfold':'100%',rotation:0,scale:1,duration:first(.72)-first(.39)},first(.39))
+   enter('#services .tabs button,.all-services',first(.59),first(.75))
+   enter('.work-l,.work-r',first(.59),first(.78))
+   enter('#service-detail>.notice',first(.66),first(.79))
+   // Second handoff: the sprig gives way to a vertical spine, on which
+   // each pair of number + description stays typeset as a single unit.
+   exit('.work-l,.work-r,#service-detail>.notice',second(.08),second(.225))
+   exit('.all-services,#services>.side-label',second(.09),second(.23))
+   for(const tab of tabs)exit(tab,second(.095),second(.24))
+   tl.to(stage,{'--rule-in':0,duration:second(.33)-second(.10)},second(.10))
+   tl.to(stage,{'--twig-lines':0,duration:second(.32)-second(.10)},second(.10))
+   exit('#services-title',second(.10),second(.23),{scale:.94,y:-y*.62})
+   tl.to('.relief',{x:-Math.round(width*.065),y:y*.33,scale:.77,rotation:-14,transformOrigin:'27% 93%',
+     duration:second(.54)-second(.20)},second(.20))
+   exit('.relief',second(.405),second(.54))
    const stem=query('#workshop .shelf>.phases')[0]
-   tl.fromTo(stem,{'--line-end':0,'--line-show':.82,borderLeftColor:'transparent'},
-     {'--line-end':1,'--line-show':0,borderLeftColor:getComputedStyle(stem).borderLeftColor,duration:second(.91)-second(.40)},second(.40))
+   tl.fromTo(stem,{'--line-end':0,'--line-show':1,borderLeftColor:'transparent'},
+     {'--line-end':1,'--line-show':0,borderLeftColor:getComputedStyle(stem).borderLeftColor,duration:second(.79)-second(.23)},second(.23))
    const rows=query('#workshop .shelf>.phases li')
    rows.forEach((row,i)=>{
      const j=i/Math.max(1,rows.length-1)
-     const start=second(.4+.26*j)
-     tl.fromTo(row,{'--point':0},{'--point':1,duration:second(.55+.27*j)-start},start)
-     const key='#workshop .shelf>.phases li:nth-child('+(i+1)+')'
-     enter(key+' .num',start,second(.65+.22*j),{x:-.63*y})
-     enter(key+' h3',second(.43+.28*j),second(.63+.25*j),{x:.47*y})
-     enter(key+' p',second(.47+.27*j),second(.71+.23*j),{x:.83*y})
+     const start=second(.23+.36*j)
+     tl.fromTo(row,{'--point':0,opacity:0},{'--point':1,opacity:1,duration:second(.35+.16*j+.25*j*j)-start},start)
    })
-   enter('#workshop .shelf>.notice,#workshop summary',second(.79),d,{y:.44*y})
+   enter('#workshop .eyebrow,#workshop-title',second(.5),second(.645))
+   enter('#workshop .under,#workshop .shelf>.notice,#workshop summary',second(.665),second(.81))
    trigger=ScrollTrigger.create({
      trigger:root,animation:tl,scrub:true,start:'top top',end:()=>'+='+travel,
      onUpdate:self=>current(self.progress),onRefresh:self=>current(self.progress)
    })
    current(trigger.progress)
  },stage)
+ mounting=false
  const top=()=>root.getBoundingClientRect().top+scrollY
  return {
    target(id){

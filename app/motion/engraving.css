@@ -1,27 +1,49 @@
-/* A narrow travelling reflection. The right-hand carving catches a smaller
-   secondary edge, above the granite but underneath the separate bronze. */
+/* Overture: an exhibition light crosses the *whole* relief while a small
+   camera arc changes its relation to the type and the midnight backing.
+   The cast swings on the ivory disc, but its contact stays under the foot. */
 .raking-light,#still{display:none}
 @media screen and (prefers-reduced-motion:no-preference) {
+ .scene[data-exposure]:not([data-exposure=off]){
+   --cycle:13s;--motion:paused;isolation:isolate
+ }
+ html[data-delivery] .scene[data-exposure=run]{--motion:running}
+ .scene[data-exposure]:not([data-exposure=off])::before{
+   content:"";position:absolute;inset:5% 21% 0;z-index:-1;
+   background:radial-gradient(ellipse at 48% 49%,#5879a73d,transparent 67%);
+   translate:calc(var(--eye-x,0px)*-2.2) calc(var(--eye-y,0px)*-1.6);
+   animation:chamber var(--cycle) ease-in-out infinite var(--motion)
+ }
+ .scene[data-exposure]:not([data-exposure=off]) .sculpture{
+   transform-origin:50% 93%;animation:stone-camera var(--cycle) ease-in-out infinite var(--motion)
+ }
+ .scene[data-exposure]:not([data-exposure=off]) #headline{
+   animation:distant-plane var(--cycle) ease-in-out infinite var(--motion)
+ }
+ .scene[data-exposure]:not([data-exposure=off]) .dais [data-layer=cast]{
+   transform-origin:58% 36%;animation:shadow-angle var(--cycle) ease-in-out infinite var(--motion);
+   background:linear-gradient(325deg,#02050c 22%,#161e2d 80%);
+   clip-path:polygon(0 56%,51% 0,100% 20%,91% 67%,65% 83%,32% 100%,0 100%)
+ }
+ .scene[data-exposure]:not([data-exposure=off]) [data-layer=inlay-bounce]{
+   animation:reflected-key var(--cycle) ease-in-out infinite var(--motion)
+ }
  .raking-light[data-lamp]:not([data-lamp=off]){
    display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;
-   mask-position:center;mask-size:100% 100%;mask-repeat:no-repeat;
-   opacity:1;transition:opacity .26s ease-out
+   mask-position:center;mask-size:100% 100%;mask-repeat:no-repeat
  }
  .raking-light i{inset:0;display:block;overflow:hidden}
- .raking-light i:first-child{
-   clip-path:polygon(0 0,68% 0,49% 3%,34% 12%,24% 20%,19% 34%,5% 43%,14% 82%,17% 100%,0 100%)
+ .raking-light i::before{
+   content:"";position:absolute;inset:-10% -55%;
+   background:linear-gradient(111deg,#04102500 9%,#04102569 29%,#0410254d 39%,#0d213003 50%,#f6fbff4f 57%,#fbfcfd23 64%,#c2dbff00 74%);
+   animation:carve var(--cycle) ease-in-out infinite var(--motion)
  }
  .raking-light i:last-child{
-   clip-path:polygon(47% 0,100% 0,100% 100%,82% 100%,86% 67%,64% 79%,24% 88%,16% 95%,19% 86%,37% 76%,63% 66%,72% 54%,68% 36%,58% 17%,54% 6%)
+   mask-image:radial-gradient(ellipse 42% 72% at 91% 55%,black 34%,transparent 100%)
  }
- .raking-light i::before{
-   content:"";position:absolute;inset:-55% -20%;
-   background:linear-gradient(153deg,transparent 36%,#b7d7ff21 44%,#eff8ff77 49%,#fffdef8f 50%,#e0ebff45 52%,transparent 59%);
-   animation:skim 5.7s cubic-bezier(.42,.12,.48,.89) infinite alternate paused
+ .raking-light i:last-child::before{
+   background:linear-gradient(145deg,transparent 41%,#edf6ff1f 48%,#fffdef8c 51%,#e0ebff45 54%,transparent 62%);
+   animation-name:bevel
  }
- .raking-light i:last-child::before{opacity:.68;animation-delay:-.28s}
- html[data-delivery] .raking-light[data-lamp=run] i::before{animation-play-state:running}
- .raking-light[data-lamp=rest]{opacity:0}
  #still:not([hidden]){
    position:absolute;display:grid;place-items:center;right:5.7%;bottom:3.1%;z-index:2;
    width:44px;height:44px;border-radius:50%;pointer-events:auto;color:var(--quiet)
@@ -29,17 +51,55 @@
  #still[aria-pressed=false] path:last-child,#still[aria-pressed=true] path:first-of-type{display:none}
  #still svg circle{opacity:.64}
  #still:is(:focus-visible,:active),html[data-brush] #still:hover{color:var(--active);background:var(--surface)}
- @media(max-width:760px){.raking-light i:last-child{opacity:.75}#still:not([hidden]){right:4%;bottom:2%}}
+ @media(max-width:760px){
+   .raking-light i:last-child{opacity:.75}
+   #still:not([hidden]){right:4%;bottom:2%}
+   .scene[data-exposure]:not([data-exposure=off]) #headline{animation-name:none}
+   .scene[data-exposure]:not([data-exposure=off]) .sculpture{animation-name:stone-close}
+ }
  @media(max-height:590px) and (min-width:560px){#still:not([hidden]){left:1%;right:auto;top:44px;bottom:auto}}
 }
-@keyframes skim{
- from{transform:translateY(-21%)}
- to{transform:translateY(25%)}
+@keyframes stone-camera{
+ 0%,100%{transform:translateX(-50%)}
+ 36%{transform:translateX(-51.5%) scale(1.026)}
+ 71%{transform:translateX(-48.9%) scale(1.012)}
+}
+@keyframes distant-plane{
+ 0%,100%{transform:none}
+ 36%{transform:translate(.62%,1.8%)}
+ 71%{transform:translate(-.48%,.5%)}
+}
+@keyframes stone-close{
+ 0%,100%{transform:translateX(-50%)}
+ 45%{transform:translateX(-51.2%) scale(1.023)}
+}
+@keyframes shadow-angle{
+ 0%,100%{transform:none;opacity:.97}
+ 35%{transform:skewX(-19deg) scaleX(1.1);opacity:.88}
+ 72%{transform:skewX(12deg) scaleX(.91);opacity:1}
+}
+@keyframes chamber{
+ 0%,100%{transform:translateX(10%);opacity:.4}
+ 39%{transform:translateX(-12%);opacity:1}
+ 75%{transform:translateX(-1%);opacity:.8}
+}
+@keyframes reflected-key{0%,100%{opacity:.45}39%{opacity:.86}72%{opacity:.24}}
+@keyframes carve{
+ 0%,100%{transform:translateX(23%);opacity:.16}
+ 23%{transform:translateX(9%);opacity:.96}
+ 54%{transform:translateX(-25%);opacity:.85}
+ 81%{transform:translateX(4%);opacity:.68}
+}
+@keyframes bevel{
+ 0%,100%{transform:translateY(-61%);opacity:0}
+ 23%{opacity:1}
+ 57%{transform:translateY(61%);opacity:.1}
+ 82%{opacity:.4}
 }
 
 /* Each mounted miniature retains its bedding. Never transform a loose stone
    or suggest the final illustration is an extra clickable control. */
-@media screen and (hover:hover) and (pointer:fine){
+@media screen and (min-width:1024px){
  .coda{isolation:isolate}
  .fragment{pointer-events:auto;z-index:0}
  .fragment img{pointer-events:auto}
@@ -72,110 +132,62 @@
 :is(button,.pill,summary,a,select):not(:disabled):active{color:var(--focus);text-decoration-color:currentColor}
 button.pill.light:active{color:var(--ink);background:var(--focus)}
 
-/* Ink, labels and measurement columns have different approach axes. A stable
-   reading interval separates the two edges. Hit areas never move on hover. */
+/* Unmoving copy. The scored marks are part of the original layout: the
+   arc, the vertical rule, the edge of the ledger and the closing stroke. */
 @media screen and (prefers-reduced-motion:no-preference){
- .world{--inset-unit:clamp(12px,1.48vw,25px)}
- [data-phrase]{
-   --offset:calc(var(--inset-unit) * var(--arrive,0));
-   --cutoff:calc(100% * var(--mist,0));
-   --density:.32;
-   opacity:calc(1 - var(--density) * var(--mist,0));
-   translate:var(--offset) 0;
- }
- [data-phrase=heading]{
-   --density:.23;translate:calc(var(--offset)*-.82) 0;
-   clip-path:inset(-.16em calc(var(--cutoff)*.78 - .16em) -.16em -.16em)
- }
- [data-phrase=edge]{translate:calc(var(--offset)*-.52) 0;--density:.46}
- [data-phrase=seal],[data-phrase=number],.wide .samples [data-phrase=label]{transform-origin:top center}
- [data-phrase=number]{translate:calc(var(--offset)*-.61) 0;scale:calc(1 - var(--mist,0)*.13);--density:.43}
- [data-phrase=tally]{translate:calc(var(--offset)*-.44) 0;--density:.39}
- [data-phrase=line]{translate:calc(var(--offset)*.83) 0}
- [data-phrase=tab]{translate:calc(var(--offset)*.38) 0;--density:.44}
- [data-phrase=work]{translate:calc(var(--offset)*-.56) 0;--density:.24}
- [data-phrase=question]{translate:calc(var(--offset)*-.61) 0;--density:.36}
- [data-phrase=question] span{clip-path:inset(-.18em calc(var(--cutoff)*.52 - .18em) -.18em -.18em)}
- [data-phrase=right]{translate:calc(var(--offset)*-.85) 0;--density:.36}
- [data-phrase=button]{translate:calc(var(--offset)*-.37) 0;--density:.34}
- [data-phrase=footnote]{translate:calc(var(--offset)*.53) 0;--density:.46}
- [data-phrase=label]{translate:calc(var(--offset)*.45) 0;--density:.48}
- [data-phrase=amount]{translate:calc(var(--offset)*-.51) 0}
- [data-phrase=digit]{translate:calc(var(--offset)*.5) 0;--density:.43}
- [data-phrase=link]{translate:calc(var(--offset)*-.56) 0;--density:.56}
- [data-phrase=seal]{translate:0;scale:calc(1 - var(--mist,0)*.16);--density:.46}
- [data-phrase=signature]{translate:0;clip-path:inset(0 calc(var(--cutoff)*.83) 0 0)}
- [data-phrase]:is(:focus-within,:focus-visible){opacity:1;translate:0 0;clip-path:none}
- :is(.question[open],.question:focus-within) [data-phrase=question] span{clip-path:none}
  .grid-lines i::after{
    content:"";position:absolute;inset:auto 0;top:calc(var(--passage,0)*94%);
    height:6%;background:linear-gradient(transparent,var(--rule),transparent);opacity:.54;
  }
  .grid-lines i:nth-child(2)::after{height:30%;top:calc(var(--passage,0)*70%)}
- #hero .scene>.eyebrow{translate:calc(var(--exit,0)*-9px) 0}
  .mini .model-head::before,.mini .model-head::after{scale:calc(1 - var(--exit,0)*.66) 1}
  .mini .model-head::before{transform-origin:right}
  .mini .model-head::after{transform-origin:left}
- .mini .caption{translate:calc(var(--exit,0)*-4px) 0}
- .intro .lead+p{translate:calc(var(--exit,0)*-5px) 0}
- #hero>.notice{opacity:calc(1 - var(--exit,0)*.23)}
  .folio::before,.folio::after{scale:calc(1 - var(--relay,0)*.87) 1}
  .folio::before{transform-origin:left}
  .folio::after{transform-origin:right}
- .wide .model-head[data-phrase]{translate:none}
- /* These labels are driven by document progress. They must not inherit
-    the brush's interpolation or lag behind a reverse gesture. */
  .wide .samples .caption{transition:color .18s ease-out}
- #variants>.side-label{transform-origin:top center}
- .wide .samples button [data-phrase=label]{translate:none;scale:calc(1 - var(--mist,0)*.055)}
- /* Inside the fixed sequence GSAP owns opacity, x/y and the camera.
-    Its normalisation of individual transforms must not overwrite the
-    local entry and release, even when seeking in reverse. */
- #sequence[data-stage] [data-phrase]{opacity:1}
- #sequence[data-stage] :is([data-phrase=button],[data-phrase=work],[data-phrase=footnote],[data-phrase=edge]){translate:calc(var(--offset)*-.47) 0!important}
- #sequence[data-stage] [data-phrase=line]{translate:calc(var(--offset)*.83) 0!important}
- #sequence[data-stage] [data-phrase=right]{translate:calc(var(--offset)*-.85) 0!important}
- #sequence[data-stage] .work-r [data-phrase=label]{translate:calc(var(--offset)*.52) 0!important}
- #sequence[data-stage] .wide .samples button [data-phrase=label]{scale:calc(1 - var(--mist,0)*.095)!important}
- #sequence[data-stage] [data-phrase]:focus-within{translate:0 0!important}
  #sequence:not([data-stage]) #services::after{
    content:"";position:absolute;left:45.8%;bottom:calc(-1 * var(--pause) + 10px);
    width:1px;height:calc(var(--pause) - 26px);pointer-events:none;
    background:linear-gradient(transparent,var(--rule) 57%,var(--display));
    opacity:calc(var(--relay,0)*.8);scale:1 var(--relay,0);transform-origin:top
  }
- /* The dark ledger is opaque at the overlap, but its edge is in existing
-    negative space, never covering the link or the last legible reading hold. */
  #workshop[data-pass]>div{translate:0 var(--settle,0)}
  #cost{isolation:isolate}
  #cost::before{
-   content:"";pointer-events:none;position:absolute;inset:-4.2rem -4.8% -1.2rem;z-index:-1;
-   opacity:var(--pressure,0);background:linear-gradient(transparent,var(--canvas) 2.6rem)
+   content:"";pointer-events:none;position:absolute;inset:-3.75rem -5% -1.2rem;z-index:-1;
+   opacity:var(--pressure,0);
+   background:linear-gradient(transparent,rgba(0,3,10,.63) 2rem,var(--backdrop) 2.2rem,var(--canvas) 7.5rem);
+   mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent)
  }
  #cost::after{
    content:"";position:absolute;inset:-1.6rem 0 auto;pointer-events:none;
-   background:linear-gradient(to right,transparent,var(--rule) 47%,var(--line),transparent);
-   height:1px;opacity:calc(.12 + var(--pressure,0)*.78);
+   background:linear-gradient(to right,transparent,var(--rule) 47%,var(--display) 72%,transparent);
+   height:1px;opacity:calc(.27 + var(--pressure,0)*.65);
    transform-origin:46% center;scale:var(--seam,0) 1
  }
  .bill .total{position:relative}
  .bill .total::before{
    content:"";position:absolute;left:0;top:-1px;width:100%;height:1px;
-   background:var(--display);opacity:calc(var(--seam,0)*.54);
-   scale:var(--seam,0) 1;transform-origin:left
+   background:var(--display);opacity:.64;
+   scale:var(--sum,1) 1;transform-origin:left
  }
  #faq .question{position:relative}
  #faq .question::before{
-   content:"";position:absolute;bottom:-1px;height:1px;width:100%;
-   background:var(--rule);opacity:.75;transform-origin:left center;
-   scale:var(--seam,0) 1
+   content:"";position:absolute;bottom:-1px;height:1px;width:100%;pointer-events:none;
+   background:linear-gradient(90deg,var(--line),var(--display) 83%,var(--rule));opacity:.8;
+   transform-origin:right center;scale:var(--fold,1) 1
  }
+ #faq .question[open]::before{background:var(--bronze);scale:1}
  #colophon::before{scale:var(--seam,1) 1;transform-origin:right}
- #contacts>.side-label{color:color-mix(in srgb,var(--quiet),var(--display) calc(100% * var(--seam,1)))}
- @media(max-width:760px){
-   .world{--inset-unit:clamp(8px,2.7vw,15px)}
-   #sequence:not([data-stage]) #services::after{left:1.75%}
-   #variants .side-label[data-phrase]{translate:none;scale:calc(1 - var(--mist,0)*.05)}
-   #hero .intro .lead+p{translate:0}
+ @media(max-width:760px){#sequence:not([data-stage]) #services::after{left:1.75%}}
+ @media(min-width:1024px){
+   .mini button .mini-mount{transform-origin:50% 95%;transition:transform .26s ease-out}
+   html[data-brush] .mini button:hover .mini-mount,.mini button:focus-visible .mini-mount{transform:scale(1.075)}
+   .relief img{transform-origin:42% 85%;transition:filter .25s,transform .47s cubic-bezier(.16,.5,.26,1)}
+   html[data-brush] .relief:hover img{transform:rotate(-4deg);filter:brightness(1.16) saturate(1.18) contrast(1.05)}
+   .fragment img{transform-origin:25% 80%;transition:filter .25s,transform .65s cubic-bezier(.16,.5,.26,1)}
+   html[data-brush] .fragment:hover img{transform:scale(1.038);filter:brightness(1.09) contrast(1.07)}
  }
 }
