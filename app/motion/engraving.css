@@ -153,18 +153,10 @@ button.pill.light:active{color:var(--ink);background:var(--focus)}
    background:linear-gradient(transparent,var(--rule) 57%,var(--display));
    opacity:calc(var(--relay,0)*.8);scale:1 var(--relay,0);transform-origin:top
  }
- #workshop[data-pass]>div{translate:0 var(--settle,0)}
- #cost{isolation:isolate}
- #cost::before{
-   content:"";pointer-events:none;position:absolute;inset:-3.75rem -5% -1.2rem;z-index:-1;
-   opacity:var(--pressure,0);
-   background:linear-gradient(transparent,rgba(0,3,10,.63) 2rem,var(--backdrop) 2.2rem,var(--canvas) 7.5rem);
-   mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent)
- }
- #cost::after{
+ #process:not([data-cascade]) #cost::after{
    content:"";position:absolute;inset:-1.6rem 0 auto;pointer-events:none;
    background:linear-gradient(to right,transparent,var(--rule) 47%,var(--display) 72%,transparent);
-   height:1px;opacity:calc(.27 + var(--pressure,0)*.65);
+   height:1px;opacity:.27;
    transform-origin:46% center;scale:var(--seam,0) 1
  }
  .bill .total{position:relative}

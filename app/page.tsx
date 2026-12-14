@@ -188,12 +188,14 @@ export default function Home(){
      <Header/>
      <main>
        <Hero/>
-       <div id="sequence"><div id="vista" tabIndex={-1} role="group" aria-label="Варианты, состав работ и этапы">
-         <Variants/>
-         <Services/>
-         <Workshop/>
-       </div></div>
-       <Cost/>
+       <div id="process">
+         <div id="sequence"><div id="vista" tabIndex={-1} role="group" aria-label="Варианты, состав работ и этапы">
+           <Variants/>
+           <Services/>
+           <Workshop/>
+         </div></div>
+         <div id="estimate-scene"><Cost/></div>
+       </div>
        <Faq/>
      </main>
      <Coda/>

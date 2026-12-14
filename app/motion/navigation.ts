@@ -1,4 +1,4 @@
-import {calm,clamp,el,ids,smooth,type Stage} from './geometry'
+import {calm,chapterControls,clamp,el,ids,smooth,type Stage} from './geometry'
 
 let navigate:((id:string)=>void)|undefined
 export function visit(id:string){
@@ -63,28 +63,26 @@ export function links(scene:()=>Stage|undefined){
  document.addEventListener('keydown',e=>{
    const active=document.activeElement,stage=scene()
    if(!stage||e.key!=='Tab'||!(active instanceof HTMLElement))return
+   const chapters:string[]=stage.target('cost')!=null?[...ids,'cost']:[...ids]
    if(active.id==='vista'){
-     const group=el('sequence'),r=group.getBoundingClientRect()
-     const progress=-r.top/Math.max(1,r.height-innerHeight)
-     const holds=group.dataset.holds!.split(',').map(Number)
-     const options=ids.filter((id,i)=>e.shiftKey?holds[i]<progress:holds[i]>progress)
+     const options=chapters.filter(id=>e.shiftKey?stage.target(id)!<scrollY-1:stage.target(id)!>scrollY+1)
      const point=e.shiftKey?options.at(-1):options[0]
      if(point){e.preventDefault();jump(point,true)}
      return
    }
-   const chapter=active.closest<HTMLElement>('#vista > section')
+   const chapter=active.closest<HTMLElement>('#vista > section,#cost')
    if(!chapter)return
-   const controls=Array.from(chapter.querySelectorAll<HTMLElement>('button:enabled, input, [tabindex="0"], summary, a[href]')).filter(
-    x=>x.tabIndex>=0&&x.getClientRects().length>0
-   )
-   const i=ids.findIndex(x=>x===chapter.id)
-   const next=ids[i+(e.shiftKey?-1:1)]
+   const i=chapters.indexOf(chapter.id)
+   if(i<0)return
+   const controls=chapterControls(chapter).filter(x=>!x.closest('[inert]'))
+   const next=chapters[i+(e.shiftKey?-1:1)]
    if(!next||(!e.shiftKey&&active!==controls.at(-1))||(e.shiftKey&&active!==controls[0]&&active!==chapter))return
    e.preventDefault()
    jump(next,true)
-   if(e.shiftKey)requestAnimationFrame(()=>{
-     const choices=Array.from(el(next).querySelectorAll<HTMLElement>('button:enabled,input,summary,[tabindex="0"]'))
-     choices.filter(x=>x.tabIndex>=0&&x.getClientRects().length>0).at(-1)?.focus({preventScroll:true})
+   if(e.shiftKey||next==='cost')requestAnimationFrame(()=>{
+     const choices=chapterControls(el(next)).filter(x=>!x.closest('[inert]'))
+     const target=e.shiftKey?choices.at(-1):choices[0]
+     target?.focus({preventScroll:true})
    })
  },{signal})
  return {restore,destroy(){cancel();listeners.abort();navigate=undefined}}

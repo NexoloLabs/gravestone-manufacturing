@@ -11,7 +11,7 @@ html[data-boot] :is(#top,.skip){visibility:hidden}
 #veil [role=alert]{max-width:31ch}#veil button{margin-top:1.2em}
 img[data-shape]{background-size:contain;background-position:center;background-repeat:no-repeat}
 .mini-mount img[data-shape]{background-position:center bottom}
-#sequence,#vista{display:contents}
+#process,#estimate-scene,#sequence,#vista{display:contents}
 
 /* Only an eligible desktop controller installs a stage. The background layer
    has the same navy wash and fixed registration marks at every hold. */
@@ -32,6 +32,33 @@ img[data-shape]{background-size:contain;background-position:center;background-re
 #sequence[data-stage] .folio::after,#sequence[data-stage] .folio::before{opacity:var(--twig-lines,1)}
 #sequence[data-stage] .tabs{border-color:color-mix(in srgb,var(--line) calc(var(--rule-in,1)*100%),transparent)}
 #sequence[data-stage] [inert]{pointer-events:none}
+
+/* Two real, opaque sheets in one sticky containing block. The estimate
+   arrives in normal flow; both sheets remain held until it covers the view.
+   The short tail allows that complete pose to read before both release. */
+@media screen and (prefers-reduced-motion:no-preference){
+ #process[data-cascade]{
+   display:block;position:relative;isolation:isolate;overflow-anchor:none;margin-top:1.75vw
+ }
+ #process[data-cascade] #sequence{display:contents}
+ #process[data-cascade] #sequence::after,
+ #process[data-cascade]::after{content:"";display:block}
+ #process[data-cascade] #sequence::after{height:var(--travel)}
+ #process[data-cascade]::after{height:var(--estimate-hold)}
+ #process[data-cascade] #estimate-scene{
+   display:grid;grid-template-rows:minmax(0,.27fr) auto minmax(0,.73fr);
+   position:sticky;top:0;z-index:1;height:var(--view);
+   background:
+     linear-gradient(var(--guide),transparent 90%) var(--rail) 0/1px 100% no-repeat,
+     linear-gradient(var(--guide),transparent 90%) calc(100% - var(--rail)) 0/1px 100% no-repeat,
+     radial-gradient(ellipse 66% 64% at 45% 28%,var(--backdrop),transparent) var(--canvas);
+ }
+ #process[data-cascade] #estimate-scene::before{
+   content:"";position:absolute;inset:0 var(--rail) auto;height:1px;pointer-events:none;
+   background:linear-gradient(to right,transparent,var(--rule) 61%,transparent);opacity:.63
+ }
+ #process[data-cascade] #cost{grid-row:2;margin-top:0}
+}
 
 @media(prefers-reduced-motion:no-preference){
  .wide:has(.pager) .samples,.mini:has(.pager) .samples{overflow:clip;overflow-clip-margin:5px}

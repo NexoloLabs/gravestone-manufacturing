@@ -24,11 +24,17 @@ export const calm=()=>matchMedia(reduce).matches
 export const write=(e:HTMLElement|SVGElement,k:string,v:string)=>{
  if(e.style.getPropertyValue(k)!==v)e.style.setProperty(k,v)
 }
+export type Reading={id:string;cover?:number;released?:number}
 export type Stage={
- target:(id:string)=>number|null
+ target:(id:string,pose?:Reading)=>number|null
+ reading:()=>Reading|null
+ update:()=>void
  refresh:()=>void
  destroy:()=>void
 }
+export const chapterControls=(pane:ParentNode)=>find<HTMLElement>('button:enabled,input:enabled,[tabindex="0"],summary,a[href]',pane)
+ .filter(x=>x.tabIndex>=0&&x.getClientRects().length>0)
+export const estimateHold=(height:number)=>Math.round(clamp(height*.14,90,150))
 export function camera(sizes:number[],h:number){
  // Allocate reading distance from the *current* three compositions. Longer
  // headings and longer service descriptions need a longer hold, not a smaller font.

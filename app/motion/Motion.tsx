@@ -1,7 +1,7 @@
 'use client'
 
 import {useEffect} from 'react'
-import {calm,desktopLayout,el,fine,ids,layout,mixed,precise,reduce,type Cleanup,type Stage} from './geometry'
+import {calm,desktopLayout,el,fine,ids,layout,mixed,precise,reduce,type Cleanup,type Reading,type Stage} from './geometry'
 import {prepare} from './ready'
 import {links} from './navigation'
 import {details,eye} from './scene'
@@ -10,12 +10,12 @@ import {score} from './score'
 import {daylight} from './grazing'
 
 type Desktop=typeof import('./stage')
-type Point={id:string;top:number;held?:boolean}
+type Point=Reading&{top:number;held?:boolean}
 function mount(){
  const lifetime=new AbortController(), {signal}=lifetime
  const waiting=prepare(signal)
  const page=document.documentElement
- const scrollBox=el('sequence')
+ const estimate=el('cost')
  const main=el('top')
  const events=[layout,precise,mixed,reduce,'(any-pointer:coarse)','(orientation:portrait)']
  let stage:Stage|undefined, desktop:Desktop|undefined, scene:ReturnType<typeof details>|undefined
@@ -33,24 +33,20 @@ function mount(){
  }
  function focusPoint():Point|null{
    if(scrollY<1)return null
-   const focused=document.activeElement?.closest<HTMLElement>('#vista > section')
-   const chapter=scrollBox.dataset.chapter
-   const r=scrollBox.getBoundingClientRect()
-   if(chapter&&r.top<=2&&r.bottom>=innerHeight-2){
-     // While crossing two chapters, restore the nearer of the two legible
-     // poses, never a hidden or half-drawn control.
-     const p=-r.top/Math.max(1,r.height-innerHeight)
-     const holds=scrollBox.dataset.holds!.split(',').map(Number)
-     const nearest=holds.reduce((n,x,i)=>Math.abs(x-p)<Math.abs(holds[n]-p)?i:n,0)
-     const id=focused?.id||(chapter==='crossing'?ids[nearest]:chapter)
-     return {id,top:el(id).getBoundingClientRect().top,held:true}
+   const focused=document.activeElement?.closest<HTMLElement>('#vista > section,#cost')
+   const pose=stage?.reading()
+   if(pose){
+     const id=focused?.id??pose.id
+     return {...pose,id,top:el(id).getBoundingClientRect().top,held:pose.released==null}
    }
-   if(!chapter)for(const panel of currently()){
+   if(!stage)for(const panel of currently()){
      const box=panel.getBoundingClientRect()
      if(box.bottom>=innerHeight*.5&&box.top<=innerHeight*.5)return {id:panel.id,top:box.top}
    }
-   for(const id of ['hero',...ids,'workshop','cost','faq','contacts','colophon']){
-     const box=el(id).getBoundingClientRect()
+   for(const id of ['hero',...ids,'cost','faq','contacts','colophon']){
+     const section=el(id)
+     if(section.inert)continue
+     const box=section.getBoundingClientRect()
      if(box.bottom>innerHeight*.2&&box.top<innerHeight)return {id,top:box.top}
    }
    return null
@@ -64,6 +60,7 @@ function mount(){
  function render(){
    paint=0
    if(!paused&&!document.hidden){
+     stage?.update()
      light?.sync()
      engraving?.sample()
      scene?.render()
@@ -75,18 +72,19 @@ function mount(){
  function redraw(){if(!paint&&!paused)paint=requestAnimationFrame(render)}
  function setup(reset=false){
    if(signal.aborted||paused)return
-   const canHold=desktop&&fits()
-   const nextKey=[viewport(),!!canHold,...currently().map(x=>x.offsetHeight)].join(':')
+   const canHold=!!desktop&&fits()
+   const canCover=canHold&&!estimate.querySelector('details[open]')&&estimate.offsetHeight+gap()*2<=innerHeight
+   const nextKey=[viewport(),canHold,canCover,...currently().map(x=>x.offsetHeight)].join(':')
    if(!reset&&!replaced&&nextKey===key){stage?.refresh();redraw();return}
    const nextView=viewport()
    const previous=nextView!==view&&remembered?remembered:focusPoint()
    const active=document.activeElement
-   const control=active instanceof HTMLElement&&active.closest('#vista>section')&&active.tabIndex>=0?active:null
+   const control=active instanceof HTMLElement&&active.closest('#vista>section,#cost')&&active.tabIndex>=0?active:null
    view=nextView
    key=nextKey;replaced=false
    dispose()
    if(!calm()){
-     if(canHold)stage=desktop!.mountStage(previous?.id)
+     if(canHold)stage=desktop!.mountStage(previous?.id,canCover)
      scene=details()
      engraving=score()
      light=daylight()
@@ -96,13 +94,14 @@ function mount(){
      for(const a of document.getAnimations())if(a.effect instanceof KeyframeEffect&&a.effect.target?.closest('#top'))a.cancel()
    }
    if(previous){
-     const fixed=stage?.target(previous.id)
-     // The open collection can exceed a viewport, so restore its top and
-     // tab row instead of inheriting the temporarily centered, clipped pose.
-     const y=!stage&&['workshop','services'].includes(previous.id)&&document.querySelector('.all-services[open],#workshop .extension[open]')
-       ? Math.max(26,previous.top)
-       : previous.held&&!stage?Math.max(24,(innerHeight-el(previous.id).offsetHeight)/2):previous.top
-     const delta=el(previous.id).getBoundingClientRect().top-y
+     const panel=el(previous.id)
+     const fixed=stage?.target(previous.id,previous)
+     // A cascade can become ineligible independently of the earlier
+     // chapters. Restore the readable natural section, not a covered pose.
+     const y=fixed==null&&panel.querySelector('details[open]')
+       ? Math.max(26,Math.min(previous.top,innerHeight*.28))
+       : previous.held&&fixed==null?Math.max(24,(innerHeight-panel.offsetHeight)/2):previous.top
+     const delta=panel.getBoundingClientRect().top-y
      const dest=fixed??scrollY+delta
      if(Math.abs(dest-scrollY)>1)scrollTo({top:dest,behavior:'instant'})
    }
