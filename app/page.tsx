@@ -162,7 +162,7 @@ function Coda(){
    <div className="fragment"><Layer id="coda-stone" shape="coda" sizes="(max-width:760px) 76vw, 60vw"/></div>
    <section id="contacts" tabIndex={-1} aria-labelledby="contacts-title">
      <span className="side-label" aria-hidden="true">{navigation[5].label}</span>
-     <h2 id="contacts-title"><Layer id="lettering-finale" shape="finaltype" sizes="(max-width:760px) 85vw, 40vw" alt={identity.contactTitle}/></h2>
+     <h2 id="contacts-title"><Layer id="lettering-finale" shape="finaltype" sizes="(max-width:760px) 85vw, (max-width:1080px) 44.1vw, 40vw" alt={identity.contactTitle}/></h2>
      <p className="pitch">{identity.pitch}</p>
      <ContactFacts/>
      <details id="help"><summary><Icon name="info"/>{labels.help}</summary>

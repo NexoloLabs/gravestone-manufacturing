@@ -57,13 +57,18 @@
 .all-services button[aria-pressed=true] {color:var(--active);border-color:var(--active)}
 .folio {display:grid;grid-template-columns:26fr 30fr 29fr;grid-template-areas:'left stone right';gap:7.5%;align-items:center;position:relative;margin-top:2.5vw}
 .folio::before,.folio::after {position:absolute;top:31%;content:"";border-top:1px dotted var(--rule);z-index:-1}
-.folio::before{left:25%;width:8%}.folio::after{right:25%;width:10%}
+.folio::before{left:25%;width:8%}
+.folio::after{
+ /* The right column occupies 29% of this folio. Keep the dotted mark
+    in the gutter, with a clear lip before the pager’s hit area. */
+ right:calc(29% + .6rem);width:calc(6% - .6rem)
+}
 .relief {grid-area:stone}
 .relief img {width:86%;margin:auto}
 .work-l {grid-area:left}.work-r {grid-area:right}
 .work-l .pill {margin-top:1.3em}
 .work-r .pager {width:100%;margin-bottom:1.1em;justify-content:space-between;font-size:var(--small)}
-.work-r .pager span {text-align:center;flex:auto;background:var(--canvas)}
+.work-r .pager span {text-align:center;flex:auto}
 .work-r .pager button {position:relative;flex:none}
 .work-r .pager button::before {content:"";width:.85vw;height:1px;background:var(--rule);position:absolute}
 .work-r .pager button:first-child::before {left:70%;width:13px}

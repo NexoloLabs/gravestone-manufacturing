@@ -9,6 +9,9 @@ import {Layer} from './Layer'
 const models=content.models, total=models.length, capacity=limits.models
 const preview=illustrative(models)
 const compact=(index:number)=>'№ '+String(index+1).padStart(2,'0')
+// The full-width double stone fills more of its mount than an upright slab.
+const viewSizes=(mini:boolean,form:string)=>mini?'(max-width:760px) 55px, 6vw'
+ :form==='double'?'(max-width:760px) 26vw, (max-width:1920px) 16vw, 307px':'(max-width:760px) 26vw, 14vw'
 function sampleLabel(mini:boolean,i:number){return mini&&models[i].label.length>10?compact(i):models[i].label}
 function Models({mini=false}:{mini?:boolean}){
  const {index,pick,start,shift}=useOrder()
@@ -39,7 +42,7 @@ function Models({mini=false}:{mini?:boolean}){
      {models.slice(start,start+capacity).map((m,k)=>
        <button aria-pressed={index===start+k} key={m.id} data-model={m.id} onClick={()=>choose(start+k)} aria-label={mini?sampleLabel(true,start+k)+(m.origin==='illustrative'?' Пример':'')+' · К сравнению: '+m.label:undefined}>
         <span className="mini-mount" data-form={m.form}>
-        <Layer id={(mini?'mini-':'model-')+m.id} shape={m.form} sizes={mini?'(max-width:760px) 55px, 6vw':'(max-width:760px) 26vw, 14vw'} eager={mini} alt={m.description}/>
+        <Layer id={(mini?'mini-':'model-')+m.id} shape={m.form} sizes={viewSizes(mini,m.form)} eager={mini} alt={m.description}/>
         <Layer id={(mini?"mini-base-":"model-base-")+m.id} shape={m.form==="complex"?"bed":"baseplate"} sizes={mini?"(max-width:760px) 57px, 6vw":"(max-width:760px) 26vw, 14vw"} eager={mini}/>
         </span>
         <span className="caption">{sampleLabel(mini,start+k)}</span>
